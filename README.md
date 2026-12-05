@@ -2,6 +2,7 @@
 
 > A Fabric client mod that sets per-block **render rules** and **sound rules** from resource packs (Minecraft 1.21.8).
 > On top of texture draw mode, face culling and sway, it groups blocks into "sound categories" to change step, break and place sounds, and plays footsteps itself (it replaces Presence Footsteps).
+> For chosen blocks it can also stop the client from redrawing a right-click before the server answers (no more flicker when the server cancels the click).
 
 > This mod was written with an AI coding tool (Claude Code) and verified in real use by the maintainer.
 > It continues Block Render Rules 2.0 (the old repository name `MCmod_BlockRenderRules` moves to this repository).
@@ -10,7 +11,7 @@
 
 | Item | Value |
 |---|---|
-| Version | `3.1.1` |
+| Version | `3.2.0` |
 | Target | Minecraft 1.21.8 · Fabric · **client only** |
 | Requires | Fabric Loader 0.19.3+ · Java 21 · Fabric API (command · lifecycle events · resource loader · rendering) |
 | Works with | Sodium 0.7.x (same result when Sodium renders terrain) · Iris (shader pack waving and shadows are added on top of sway) · Mod Menu (settings screen) |
@@ -60,6 +61,16 @@ The mod plays footsteps for players and mobs itself (within 16 blocks of the cam
 - Mobs: the same mob-specific sounds as vanilla · four-legged (`quadruped`) rhythm · size scaling (`size_scaling`)
 - Other players' step packets from the server are blocked so they do not double up with the sounds this mod plays
 
+### ④ No right-click prediction
+
+When you right-click a block, the vanilla client changes it right away without waiting for the server (opening doors · trapdoors · fence gates, levers, buttons, picking sweet berries).
+If the server cancels that click, the changed look shows for a moment and then snaps back.
+Blocks with `predict: false` in an `interact` rule skip this prediction (block change · sound · particles).
+The click still goes to the server, and the block only changes the way the server says.
+
+- A click the server allows changes the block once the answer arrives (one ping later)
+- When the block passes the click on to the held item (placing a block and so on), left-clicks and entity right-clicks stay vanilla
+
 ## Rule files
 
 ### Locations and layers
@@ -85,6 +96,10 @@ The mod plays footsteps for players and mobs itself (within 16 blocks of the cam
     { "target": "minecraft:bricks", "render": "translucent", "cull_pass": true },
     { "target": { "blocks": "minecraft:wheat", "state": { "age": { "min": 4, "max": 7 } } }, "sway": 1.5 }
   ],
+  "interact": [
+    { "target": "minecraft:sweet_berry_bush", "predict": false },
+    { "target": "#minecraft:doors", "location": { "position": { "x": { "min": 100, "max": 140 } } }, "predict": false }
+  ],
   "sound": {
     "defaults": { "volume": [0.9, 1.0], "pitch": [0.95, 1.05] },
     "categories": { "mypack:cloth": { "parent": "minecraft:wool" } },
@@ -109,7 +124,7 @@ The mod plays footsteps for players and mobs itself (within 16 blocks of the cam
 
 | Kind | Fields | Order |
 |---|---|---|
-| List fields | `rules` · `mix` · `entities` | per value field, **the later line and the upper layer win** · a field you leave out means no rule · `"default"` resets |
+| List fields | `rules` · `interact` · `mix` · `entities` | per value field, **the later line and the upper layer win** · a field you leave out means no rule · `"default"` resets |
 | Named fields | `groups` · `categories` · `actions` · `layers` · `defaults` | for the same name, the upper layer / later file **replaces it entirely** · only `groups` can append with `"replace": false` |
 
 ### Block conditions (`target` · the slots in `mix.when`)
@@ -128,6 +143,17 @@ The mod plays footsteps for players and mobs itself (within 16 blocks of the cam
 | `sway` | 0 – 5 |
 | `sound_category` | category name (`ns:name`) |
 | `step_as` | `"ground"` — treat the thin block in the foot cell as the ground, and also play the block below it as `bottom` |
+
+### `interact` fields
+
+| Field | Value |
+|---|---|
+| `target` | block condition (same form as above) |
+| `location` | location condition at the right-clicked block — same form as `location` in `mix.when` (`position` x · y · z ranges · `biomes` · `dimension` · `light` · `can_see_sky` · `fluid` · `block` · `precipitation`) · leave it out for everywhere |
+| `predict` | `false` = do not predict · `true` = vanilla |
+
+- Among the matching lines the later line and the upper layer win — block a wide area and bring back one spot with `true`
+- Each blocked right-click leaves one line in the client log (block · position · dropped block changes · sounds · particles · the winning line)
 
 ### `sound` fields
 
@@ -212,16 +238,17 @@ Server sounds from the `master` · `ui` · `music` sources are not changed eithe
 | `sound/` | sound categories · name lookup · `layers` · `mix` · server packet decisions |
 | `step/` | footstep engine — step tracking · foot blocks · mobs · delay queue |
 | `sway/` · `track/` | sway · entity tracking |
-| `mixin/` | render · culling · sway · sound hooks |
+| `mixin/` | render · culling · sway · sound · right-click hooks |
 | `screen/` · `command/` · `debug/` | settings screen · `/bcr` · sound debugger |
 | `world/` · `game/` | clean-up on world change · game-side lookups |
+| `interact/` | no right-click prediction — the flag that drops client world changes during block use |
 
 ## Build
 
 ```bash
 # JDK 21
 ./gradlew build
-# → build/libs/block_custom_rules-3.1.1.jar
+# → build/libs/block_custom_rules-3.2.0.jar
 ```
 
 ## Credits · license
@@ -236,6 +263,7 @@ No code was copied from either mod; it was written from scratch.
 
 > 블록마다 **그리는 규칙**과 **소리 규칙**을 리소스팩으로 정하는 Fabric 클라이언트 모드다 (Minecraft 1.21.8).
 > 텍스처 방식 · 컬링 패스 · 휘기에 더해, 블록을 «소리 종류» 로 묶어 걸음 · 부수기 · 놓기 소리를 바꾸고, 발소리를 직접 낸다(Presence Footsteps 를 대신한다).
+> 고른 블록은 우클릭해도 클라가 먼저 모습을 바꿔 그리지 않게 할 수 있다(서버가 캔슬한 클릭이 잠깐 보였다 돌아오는 깜빡임을 없앤다).
 
 > 이 모드는 AI 코딩 도구(Claude Code)로 작성했고 유지보수자가 실제 사용으로 확인했다.
 > Block Render Rules 2.0 을 이어받은 모드다(옛 저장소 이름 `MCmod_BlockRenderRules` 는 이 저장소로 넘어온다).
@@ -244,7 +272,7 @@ No code was copied from either mod; it was written from scratch.
 
 | 항목 | 값 |
 |---|---|
-| 버전 | `3.1.1` |
+| 버전 | `3.2.0` |
 | 타깃 | Minecraft 1.21.8 · Fabric · **클라이언트 전용** |
 | 의존 | Fabric Loader 0.19.3+ · Java 21 · Fabric API(명령 · 생명 주기 이벤트 · 리소스 로더 · 렌더링) |
 | 함께 쓰면 | Sodium 0.7.x(지형을 Sodium 이 그릴 때도 같게) · Iris(셰이더팩 흔들림 · 그림자가 휘기 위에 더해진다) · Mod Menu(설정 화면) |
@@ -294,6 +322,16 @@ minecraft:block.stone.step  →  <종류 이름공간>:block.<종류>.step
 - 몹: 바닐라와 같은 몹 고유 소리 · 네 발(`quadruped`) 박자 · 크기 배율(`size_scaling`)
 - 서버가 보내는 남의 걸음 패킷은 이 모드가 낸 소리와 겹치지 않게 막는다
 
+### ④ 우클릭 미리 그리기 막기
+
+블록을 우클릭하면 바닐라 클라는 서버 답을 기다리지 않고 먼저 블록을 바꿔 그린다(문 · 다락문 · 울타리 문 열기 · 레버 · 버튼 · 달콤한 열매 따기).
+서버가 그 클릭을 캔슬하면 바뀐 모습이 잠깐 보였다가 돌아온다.
+`interact` 규칙에서 `predict: false` 인 블록은 이 미리 그리기(블록 바꾸기 · 소리 · 파티클)를 하지 않는다.
+클릭은 서버로 그대로 가고, 모습은 서버가 보낸 대로만 바뀐다.
+
+- 서버가 허락하는 클릭은 서버 답이 온 뒤에 바뀐다(핑만큼 늦다)
+- 블록이 클릭을 넘겨 손 아이템을 쓰는 길(블록 놓기 등) · 왼클릭 · 엔티티 우클릭은 바닐라 그대로다
+
 ## 규칙 파일
 
 ### 자리 · 층
@@ -319,6 +357,10 @@ minecraft:block.stone.step  →  <종류 이름공간>:block.<종류>.step
     { "target": "minecraft:bricks", "render": "translucent", "cull_pass": true },
     { "target": { "blocks": "minecraft:wheat", "state": { "age": { "min": 4, "max": 7 } } }, "sway": 1.5 }
   ],
+  "interact": [
+    { "target": "minecraft:sweet_berry_bush", "predict": false },
+    { "target": "#minecraft:doors", "location": { "position": { "x": { "min": 100, "max": 140 } } }, "predict": false }
+  ],
   "sound": {
     "defaults": { "volume": [0.9, 1.0], "pitch": [0.95, 1.05] },
     "categories": { "mypack:cloth": { "parent": "minecraft:wool" } },
@@ -343,7 +385,7 @@ minecraft:block.stone.step  →  <종류 이름공간>:block.<종류>.step
 
 | 꼴 | 칸 | 차례 |
 |---|---|---|
-| 목록 칸 | `rules` · `mix` · `entities` | 값 칸마다 **나중 줄 · 위 층이 이긴다** · 안 적은 칸은 규칙 없음 · `"default"` 는 되돌림 |
+| 목록 칸 | `rules` · `interact` · `mix` · `entities` | 값 칸마다 **나중 줄 · 위 층이 이긴다** · 안 적은 칸은 규칙 없음 · `"default"` 는 되돌림 |
 | 이름표 칸 | `groups` · `categories` · `actions` · `layers` · `defaults` | 같은 이름이면 위 층 · 나중 파일이 **통째로 대신**한다 · `groups` 만 `"replace": false` 로 덧붙인다 |
 
 ### 블록 조건 (`target` · `mix.when` 의 자리)
@@ -362,6 +404,17 @@ minecraft:block.stone.step  →  <종류 이름공간>:block.<종류>.step
 | `sway` | 0 ~ 5 |
 | `sound_category` | 종류 이름(`ns:이름`) |
 | `step_as` | `"ground"` — 발 칸의 얇은 블록을 땅으로 치고, 그 아래 블록을 `bottom` 으로 같이 낸다 |
+
+### `interact` 칸
+
+| 칸 | 값 |
+|---|---|
+| `target` | 블록 조건(위 꼴 그대로) |
+| `location` | 우클릭한 블록 자리의 위치 조건 — `mix.when` 의 `location` 과 같은 꼴(`position` x · y · z 범위 · `biomes` · `dimension` · `light` · `can_see_sky` · `fluid` · `block` · `precipitation`) · 없으면 어디서나 |
+| `predict` | `false` = 미리 그리지 않음 · `true` = 바닐라대로 |
+
+- 맞은 줄 가운데 나중 줄 · 위 층이 이긴다 — 넓게 막아 두고 한 구역만 `true` 로 되살릴 수 있다
+- 막은 우클릭은 클라 로그에 한 줄을 남긴다(블록 · 자리 · 버린 블록 바꾸기 · 소리 · 파티클 수 · 이긴 줄)
 
 ### `sound` 칸
 
@@ -446,16 +499,17 @@ minecraft:block.stone.step  →  <종류 이름공간>:block.<종류>.step
 | `sound/` | 소리 종류 · 이름 찾기 · `layers` · `mix` · 서버 패킷 판정 |
 | `step/` | 발소리 엔진 — 걸음 추적 · 발밑 블록 · 몹 · 지연 줄 |
 | `sway/` · `track/` | 휘기 · 엔티티 추적 |
-| `mixin/` | 렌더 · 컬링 · 휘기 · 소리 자리 |
+| `mixin/` | 렌더 · 컬링 · 휘기 · 소리 · 우클릭 자리 |
 | `screen/` · `command/` · `debug/` | 설정 화면 · `/bcr` · 소리 디버거 |
 | `world/` · `game/` | 월드 바뀜 정리 · 게임 쪽 조회 |
+| `interact/` | 우클릭 미리 그리기 막기 — 블록 사용 동안 클라 월드 변화를 버리는 깃발 |
 
 ## 빌드
 
 ```bash
 # JDK 21
 ./gradlew build
-# → build/libs/block_custom_rules-3.1.1.jar
+# → build/libs/block_custom_rules-3.2.0.jar
 ```
 
 ## 출처 · 라이선스

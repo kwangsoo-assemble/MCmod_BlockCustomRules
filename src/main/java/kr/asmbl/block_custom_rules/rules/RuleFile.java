@@ -27,21 +27,24 @@ public final class RuleFile {
 	public final List<TagRef> tagRefs;
 	/** `sound` 칸 그대로 · 없으면 null. */
 	public final JsonObject sound;
+	/** `interact` 칸 그대로 · 없으면 null — {@link InteractRules} 가 읽는다. */
+	public final JsonArray interact;
 	/** 부른 쪽이 허락한 덧칸(모드 옵션의 `options` 등). */
 	public final Map<String, JsonElement> extra;
 
-	private RuleFile(Origin origin, List<GroupDef> groups, List<RuleLine> rules, List<TagRef> tagRefs, JsonObject sound,
+	private RuleFile(Origin origin, List<GroupDef> groups, List<RuleLine> rules, List<TagRef> tagRefs, JsonObject sound, JsonArray interact,
 			Map<String, JsonElement> extra) {
 		this.origin = origin;
 		this.groups = Collections.unmodifiableList(groups);
 		this.rules = Collections.unmodifiableList(rules);
 		this.tagRefs = Collections.unmodifiableList(tagRefs);
 		this.sound = sound;
+		this.interact = interact;
 		this.extra = Collections.unmodifiableMap(extra);
 	}
 
 	public static RuleFile empty(Origin origin) {
-		return new RuleFile(origin, List.of(), List.of(), List.of(), null, Map.of());
+		return new RuleFile(origin, List.of(), List.of(), List.of(), null, null, Map.of());
 	}
 
 	/**
@@ -75,6 +78,7 @@ public final class RuleFile {
 		List<GroupDef> groups = new ArrayList<>();
 		List<RuleLine> rules = new ArrayList<>();
 		JsonObject sound = null;
+		JsonArray interact = null;
 		Map<String, JsonElement> extra = new LinkedHashMap<>();
 		for (Map.Entry<String, JsonElement> e : o.entrySet()) {
 			String k = e.getKey();
@@ -103,6 +107,13 @@ public final class RuleFile {
 						problems.error(origin, k, "bcr.problem.not_object");
 					}
 				}
+				case "interact" -> {
+					if (v.isJsonArray()) {
+						interact = v.getAsJsonArray();
+					} else {
+						problems.error(origin, k, "bcr.problem.not_array");
+					}
+				}
 				default -> {
 					if (extraKeys.contains(k)) {
 						extra.put(k, v);
@@ -112,7 +123,7 @@ public final class RuleFile {
 				}
 			}
 		}
-		return new RuleFile(origin, groups, rules, tagRefs, sound, extra);
+		return new RuleFile(origin, groups, rules, tagRefs, sound, interact, extra);
 	}
 
 	private static void readGroups(JsonObject g, Origin origin, Problems problems, List<GroupDef> out) {

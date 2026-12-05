@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import kr.asmbl.block_custom_rules.game.McCatalog;
 import kr.asmbl.block_custom_rules.game.McState;
+import kr.asmbl.block_custom_rules.rules.InteractRules;
 import kr.asmbl.block_custom_rules.rules.Origin;
 import kr.asmbl.block_custom_rules.rules.Problems;
 import kr.asmbl.block_custom_rules.rules.Resolved;
@@ -52,8 +53,8 @@ public final class Rules {
 
 	/** 풀기 결과 한 벌. */
 	public static final class Snapshot {
-		static final Snapshot EMPTY = new Snapshot(RuleTable.EMPTY, new Reference2ObjectOpenHashMap<>(), SoundCategories.EMPTY, SoundRules.EMPTY, new Problems(), List.of(), 1,
-				"init");
+		static final Snapshot EMPTY = new Snapshot(RuleTable.EMPTY, new Reference2ObjectOpenHashMap<>(), SoundCategories.EMPTY, SoundRules.EMPTY,
+				InteractRules.EMPTY, new Problems(), List.of(), 1, "init");
 
 		public final RuleTable table;
 		private final Reference2ObjectOpenHashMap<BlockState, Resolved> byState;
@@ -61,6 +62,8 @@ public final class Rules {
 		public final SoundCategories categories;
 		/** `sound.defaults` · `layers` · `mix` · `entities`. */
 		public final SoundRules sound;
+		/** 맨 위 `interact`(우클릭 미리 그리기). */
+		public final InteractRules interact;
 		/** 소리 종류를 바꾼 블록이 하나라도 있나 — 없으면 소리 갈아끼우기를 바로 건너뛴다. */
 		public final boolean anySoundCategory;
 		public final Problems problems;
@@ -71,12 +74,13 @@ public final class Rules {
 		public final String why;
 		public final boolean anyRender;
 
-		Snapshot(RuleTable table, Reference2ObjectOpenHashMap<BlockState, Resolved> byState, SoundCategories categories, SoundRules sound, Problems problems,
-				List<String> packOrder, int optionsLayer, String why) {
+		Snapshot(RuleTable table, Reference2ObjectOpenHashMap<BlockState, Resolved> byState, SoundCategories categories, SoundRules sound,
+				InteractRules interact, Problems problems, List<String> packOrder, int optionsLayer, String why) {
 			this.table = table;
 			this.byState = byState;
 			this.categories = categories;
 			this.sound = sound;
+			this.interact = interact;
 			this.problems = problems;
 			this.packOrder = packOrder;
 			this.optionsLayer = optionsLayer;
@@ -225,12 +229,13 @@ public final class Rules {
 			List<TagRef> refs = new ArrayList<>();
 			TagView topTags = table.tags(top);
 			SoundRules sound = SoundRules.read(table.files(), cat, problems, topTags, refs);
+			InteractRules interact = InteractRules.read(table.files(), cat, problems, topTags, refs);
 			for (TagRef ref : refs) {
 				if (cat.tagsReady(ref.registry()) && topTags.members(ref.registry(), ref.tag()) == null) {
 					problems.warn(ref.origin(), ref.path(), "bcr.problem.unknown_tag", "#" + ref.tag());
 				}
 			}
-			next = new Snapshot(table, map, cats, sound, problems, packOrder, top, why);
+			next = new Snapshot(table, map, cats, sound, interact, problems, packOrder, top, why);
 		} catch (RuntimeException | LinkageError e) {
 			LOG.warn("[block_custom_rules] 규칙 풀기 실패({}) — 직전 표를 쓴다", why, e);
 			return;

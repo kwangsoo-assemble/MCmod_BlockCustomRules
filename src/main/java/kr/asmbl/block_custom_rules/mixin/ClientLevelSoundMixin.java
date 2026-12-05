@@ -2,6 +2,7 @@ package kr.asmbl.block_custom_rules.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import kr.asmbl.block_custom_rules.interact.PredictGuard;
 import kr.asmbl.block_custom_rules.sound.SoundHub;
 import kr.asmbl.block_custom_rules.step.MobPlay;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,6 +21,9 @@ public abstract class ClientLevelSoundMixin {
 	@WrapMethod(method = "playSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZJ)V")
 	private void bcr$replace(double x, double y, double z, SoundEvent event, SoundSource source, float volume, float pitch, boolean delay, long seed,
 			Operation<Void> original) {
+		if (PredictGuard.swallow(PredictGuard.Kind.SOUND)) {
+			return;
+		}
 		SoundHub.Replacement r = SoundHub.onPlay((ClientLevel) (Object) this, x, y, z, event, source, volume, pitch, seed);
 		if (r == SoundHub.CANCEL) {
 			return;

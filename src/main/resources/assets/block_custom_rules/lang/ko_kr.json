@@ -41,6 +41,7 @@
 	"bcr.problem.group_cycle": "묶음 %s 가 자기를 다시 가리킵니다 — 그 고리는 빈 것으로 읽습니다.",
 	"bcr.problem.bad_value.render": "render 는 \"solid\" · \"cutout\" · \"translucent\" · \"default\" 중 하나입니다: %s",
 	"bcr.problem.bad_value.cull_pass": "cull_pass 는 true · false · \"default\" 중 하나입니다: %s",
+	"bcr.problem.bad_value.predict": "predict 는 true · false 중 하나입니다: %s",
 	"bcr.problem.bad_value.sway": "sway 는 0 ~ 5 의 수 또는 \"default\" 입니다: %s",
 	"bcr.problem.bad_value.sound_category": "sound_category 는 \"ns:이름\" 꼴 또는 \"default\" 입니다: %s",
 	"bcr.problem.bad_value.step_as": "step_as 는 \"ground\" 또는 \"default\" 입니다: %s",

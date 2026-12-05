@@ -41,6 +41,7 @@
 	"bcr.problem.group_cycle": "Group %s refers back to itself — the loop is read as empty.",
 	"bcr.problem.bad_value.render": "render must be \"solid\", \"cutout\", \"translucent\" or \"default\": %s",
 	"bcr.problem.bad_value.cull_pass": "cull_pass must be true, false or \"default\": %s",
+	"bcr.problem.bad_value.predict": "predict must be true or false: %s",
 	"bcr.problem.bad_value.sway": "sway must be a number from 0 to 5 or \"default\": %s",
 	"bcr.problem.bad_value.sound_category": "sound_category must be a name like \"ns:name\" or \"default\": %s",
 	"bcr.problem.bad_value.step_as": "step_as must be \"ground\" or \"default\": %s",
