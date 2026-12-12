@@ -256,7 +256,7 @@ main (1.21.8) is unchanged, and this README is kept identical on both branches (
 | Mod version | `3.2.1+26.4` |
 | Requires | Fabric Loader 0.20.1+ · Fabric API `0.169.3+26.4` |
 | Works with | Sodium `0.9.4+mc26.4` · Iris `1.12.4+mc26.4` · Mod Menu `22` |
-| Release | `v3.2.0+26.4` (2026-12-12) — not marked «Latest», so it never mixes with the 1.21.8 build |
+| Release | `v3.2.1+26.4` (2026-12-12) — not marked «Latest», so it never mixes with the 1.21.8 build |
 
 - **How it differs from main** — in 26.4 the render layer belongs to each **quad's material** (`BakedQuad.materialInfo()`), not to the block.
   So when a block has a rule, its quads are handed over as copies with the rule's layer and the sway shear applied — the result matches 1.21.8.
@@ -545,7 +545,7 @@ main(1.21.8)은 그대로이고, 이 README 는 두 가지(`main` · `26.4`)에 
 | 모드 버전 | `3.2.1+26.4` |
 | 필요한 것 | Fabric Loader 0.20.1+ · Fabric API `0.169.3+26.4` |
 | 함께 쓰면 | Sodium `0.9.4+mc26.4` · Iris `1.12.4+mc26.4` · Mod Menu `22` |
-| 릴리스 | `v3.2.0+26.4`(2026-12-12) — 1.21.8 판과 섞이지 않게 «Latest» 로 표시하지 않는다 |
+| 릴리스 | `v3.2.1+26.4`(2026-12-12) — 1.21.8 판과 섞이지 않게 «Latest» 로 표시하지 않는다 |
 
 - **main 과 다른 것** — 26.4 는 그리기 층이 블록이 아니라 **사각면 재질**에 붙는다(`BakedQuad.materialInfo()`).
   그래서 규칙이 있는 블록은 그릴 때 사각면을 «규칙 층 · 기울임을 입힌 사본» 으로 바꿔 넘긴다 — 결과는 1.21.8 과 같다.
