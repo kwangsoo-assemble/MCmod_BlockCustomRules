@@ -11,7 +11,7 @@
 
 | Item | Value |
 |---|---|
-| Version | `3.2.0` |
+| Version | `3.2.1` |
 | Target | Minecraft 1.21.8 · Fabric · **client only** |
 | Requires | Fabric Loader 0.19.3+ · Java 21 · Fabric API (command · lifecycle events · resource loader · rendering) |
 | Works with | Sodium 0.7.x (same result when Sodium renders terrain) · Iris (shader pack waving and shadows are added on top of sway) · Mod Menu (settings screen) |
@@ -60,6 +60,7 @@ The mod plays footsteps for players and mobs itself (within 16 blocks of the cam
 - Footwear: the equip sound name of the feet item is used as a category — if a pack defines that category, boots get their own sound
 - Mobs: the same mob-specific sounds as vanilla · four-legged (`quadruped`) rhythm · size scaling (`size_scaling`)
 - Other players' step packets from the server are blocked so they do not double up with the sounds this mod plays
+- Silent (`Silent`) players and mobs make no footsteps — the landing sound of a silent player hitting a honey block hard is blocked too (the only landing sound vanilla plays without checking silence)
 
 ### ④ No right-click prediction
 
@@ -252,10 +253,10 @@ main (1.21.8) is unchanged, and this README is kept identical on both branches (
 |---|---|
 | Game version | Minecraft 26.4 (Fabric) |
 | Java | 25 |
-| Mod version | `3.2.0+26.4` |
+| Mod version | `3.2.1+26.4` |
 | Requires | Fabric Loader 0.20.1+ · Fabric API `0.169.3+26.4` |
 | Works with | Sodium `0.9.4+mc26.4` · Iris `1.12.4+mc26.4` · Mod Menu `22` |
-| Release | none yet — it will ship as `v3.2.0+26.4` and is not marked «Latest», so it never mixes with the 1.21.8 build |
+| Release | `v3.2.0+26.4` (2026-12-12) — not marked «Latest», so it never mixes with the 1.21.8 build |
 
 - **How it differs from main** — in 26.4 the render layer belongs to each **quad's material** (`BakedQuad.materialInfo()`), not to the block.
   So when a block has a rule, its quads are handed over as copies with the rule's layer and the sway shear applied — the result matches 1.21.8.
@@ -268,14 +269,14 @@ main (1.21.8) is unchanged, and this README is kept identical on both branches (
 - In 26.4 the block place sound takes a `Holder<SoundEvent>`, and the while-breaking sound comes from a lambda in `ClientLevel.playBreakingSound` — if that lambda is renamed, only the while-breaking sound rule silently drops out
 - In 26.4 sweet berry bushes are harvested on the server only, so the client predicts nothing there — `interact` `predict: false` matters for blocks the client changes first (trapdoors · doors · levers …)
 - ⚠ The Sodium side relies on Sodium 0.9.4 internals (`BlockRenderer.renderModel` · `processQuad` · `AbstractBlockRenderContext.shouldDrawSide`) — recheck when Sodium is updated
-- Build: JDK 25 · Loom 1.19.7 without mappings (26.x is not obfuscated) · Gradle 9.8 · a Sodium jar in `.libs/` (`sodium-fabric-0.9.4+mc26.4.jar` · compile only) → `build/libs/block_custom_rules-3.2.0+26.4.jar`
+- Build: JDK 25 · Loom 1.19.7 without mappings (26.x is not obfuscated) · Gradle 9.8 · a Sodium jar in `.libs/` (`sodium-fabric-0.9.4+mc26.4.jar` · compile only) → `build/libs/block_custom_rules-3.2.1+26.4.jar`
 
 ## Build
 
 ```bash
 # JDK 21
 ./gradlew build
-# → build/libs/block_custom_rules-3.2.0.jar
+# → build/libs/block_custom_rules-3.2.1.jar
 ```
 
 ## Credits · license
@@ -299,7 +300,7 @@ No code was copied from either mod; it was written from scratch.
 
 | 항목 | 값 |
 |---|---|
-| 버전 | `3.2.0` |
+| 버전 | `3.2.1` |
 | 타깃 | Minecraft 1.21.8 · Fabric · **클라이언트 전용** |
 | 의존 | Fabric Loader 0.19.3+ · Java 21 · Fabric API(명령 · 생명 주기 이벤트 · 리소스 로더 · 렌더링) |
 | 함께 쓰면 | Sodium 0.7.x(지형을 Sodium 이 그릴 때도 같게) · Iris(셰이더팩 흔들림 · 그림자가 휘기 위에 더해진다) · Mod Menu(설정 화면) |
@@ -348,6 +349,7 @@ minecraft:block.stone.step  →  <종류 이름공간>:block.<종류>.step
 - 신발: 발 칸 아이템의 장착 소리 이름을 종류로 쓴다 — 리팩이 그 종류를 정의하면 신발 소리가 난다
 - 몹: 바닐라와 같은 몹 고유 소리 · 네 발(`quadruped`) 박자 · 크기 배율(`size_scaling`)
 - 서버가 보내는 남의 걸음 패킷은 이 모드가 낸 소리와 겹치지 않게 막는다
+- 무음(`Silent`) 플레이어 · 몹은 발소리를 내지 않는다 — 꿀 블록에 세게 떨어진 무음 플레이어의 착지 소리도 막는다(바닐라가 무음을 안 보고 내는 유일한 착지 소리)
 
 ### ④ 우클릭 미리 그리기 막기
 
@@ -540,10 +542,10 @@ main(1.21.8)은 그대로이고, 이 README 는 두 가지(`main` · `26.4`)에 
 |---|---|
 | 게임 버전 | Minecraft 26.4 (Fabric) |
 | Java | 25 |
-| 모드 버전 | `3.2.0+26.4` |
+| 모드 버전 | `3.2.1+26.4` |
 | 필요한 것 | Fabric Loader 0.20.1+ · Fabric API `0.169.3+26.4` |
 | 함께 쓰면 | Sodium `0.9.4+mc26.4` · Iris `1.12.4+mc26.4` · Mod Menu `22` |
-| 릴리스 | 아직 없다 — `v3.2.0+26.4` 로 낸다 · 1.21.8 판과 섞이지 않게 «Latest» 로 표시하지 않는다 |
+| 릴리스 | `v3.2.0+26.4`(2026-12-12) — 1.21.8 판과 섞이지 않게 «Latest» 로 표시하지 않는다 |
 
 - **main 과 다른 것** — 26.4 는 그리기 층이 블록이 아니라 **사각면 재질**에 붙는다(`BakedQuad.materialInfo()`).
   그래서 규칙이 있는 블록은 그릴 때 사각면을 «규칙 층 · 기울임을 입힌 사본» 으로 바꿔 넘긴다 — 결과는 1.21.8 과 같다.
@@ -556,14 +558,14 @@ main(1.21.8)은 그대로이고, 이 README 는 두 가지(`main` · `26.4`)에 
 - 26.4 에서 블록 놓기 소리는 `Holder<SoundEvent>` 를 받고, 부수는 중 소리는 `ClientLevel.playBreakingSound` 의 람다에서 난다 — 그 람다 이름이 바뀌면 부수는 중 소리 규칙만 조용히 빠진다
 - 26.4 의 달콤한 열매 덤불은 서버에서만 수확해 클라가 미리 바꾸는 것이 없다 — `interact` `predict: false` 는 클라가 먼저 바꾸는 블록(다락문 · 문 · 레버 등)에서 뜻이 있다
 - ⚠ Sodium 쪽은 Sodium 0.9.4 내부 이름(`BlockRenderer.renderModel` · `processQuad` · `AbstractBlockRenderContext.shouldDrawSide`)에 기댄다 — Sodium 판을 올리면 다시 본다
-- 빌드: JDK 25 · 매핑 없는 Loom 1.19.7(26.x 는 난독화가 없다) · Gradle 9.8 · `.libs/` 에 Sodium jar(`sodium-fabric-0.9.4+mc26.4.jar` · 컴파일 전용) → `build/libs/block_custom_rules-3.2.0+26.4.jar`
+- 빌드: JDK 25 · 매핑 없는 Loom 1.19.7(26.x 는 난독화가 없다) · Gradle 9.8 · `.libs/` 에 Sodium jar(`sodium-fabric-0.9.4+mc26.4.jar` · 컴파일 전용) → `build/libs/block_custom_rules-3.2.1+26.4.jar`
 
 ## 빌드
 
 ```bash
 # JDK 21
 ./gradlew build
-# → build/libs/block_custom_rules-3.2.0.jar
+# → build/libs/block_custom_rules-3.2.1.jar
 ```
 
 ## 출처 · 라이선스

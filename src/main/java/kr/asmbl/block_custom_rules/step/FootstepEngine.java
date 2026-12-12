@@ -58,6 +58,7 @@ public final class FootstepEngine {
 	/** 이 모드가 내는 소리의 음량 상한(D16). */
 	public static final float VOLUME_CAP = 3.0F;
 	private static final String CHIME = "minecraft:block.amethyst_block.chime";
+	private static final String HONEY_SLIDE = "minecraft:block.honey_block.slide";
 
 	public static final DelayQueue DELAYED = new DelayQueue();
 	private static final Int2ObjectOpenHashMap<Tracked> TRACKED = new Int2ObjectOpenHashMap<>();
@@ -578,7 +579,13 @@ public final class FootstepEngine {
 	 */
 	public static boolean blocksPacket(ClientLevel level, double x, double y, double z, String id, SoundSource source, float vol, float pitch,
 			long seed) {
-		if (HANDLED.isEmpty() || SoundNames.isMarkerSeed(seed)) {
+		if (SoundNames.isMarkerSeed(seed)) {
+			return false;
+		}
+		if (source == SoundSource.PLAYERS && blocksSilentLanding(level, x, y, z, id)) {
+			return true;
+		}
+		if (HANDLED.isEmpty()) {
 			return false;
 		}
 		if (source != SoundSource.PLAYERS) {
@@ -617,6 +624,34 @@ public final class FootstepEngine {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * 사일런트 플레이어의 꿀 블록 착지 소리 — 바닐라 `LivingEntity.playBlockFallSound` 는 사일런트면 착지 블록 소리를 안 내지만
+	 * `HoneyBlock.fallOn` 은 `isSilent` 를 안 보는 `Player.playSound` 로 바로 낸다(26.4 는 착지 · 1.21.8 은 착지와 미끄럼).
+	 * 소리 자리에 가장 가까운 플레이어가 남이고 사일런트일 때만 막는다. 남의 화면 자리는 몇 틱 늦어 높이 떨어질수록 위로 벌어진다
+	 * (15칸 낙하에서 4칸 넘게 · 2026-12-12 인게임) — 가로 1.5칸 · 소리보다 1칸 아래 ~ 32칸 위에서 본다.
+	 */
+	private static boolean blocksSilentLanding(ClientLevel level, double x, double y, double z, String id) {
+		if (!id.endsWith(".fall") && !HONEY_SLIDE.equals(id)) {
+			return false;
+		}
+		Player nearest = null;
+		double best = Double.MAX_VALUE;
+		for (Player p : level.players()) {
+			double dx = p.getX() - x;
+			double dz = p.getZ() - z;
+			double dy = p.getY() - y;
+			if (dx * dx + dz * dz > 2.25 || dy < -1.0 || dy > 32.0) {
+				continue;
+			}
+			double d = dx * dx + dy * dy + dz * dz;
+			if (d < best) {
+				best = d;
+				nearest = p;
+			}
+		}
+		return nearest != null && nearest != Minecraft.getInstance().player && nearest.isSilent();
 	}
 
 	/**
