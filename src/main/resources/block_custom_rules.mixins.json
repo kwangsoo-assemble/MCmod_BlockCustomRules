@@ -17,6 +17,7 @@
 		"LevelEventSoundMixin",
 		"LevelRendererMixin",
 		"MovingBlockMixin",
+		"MovingBlockSubmitMixin",
 		"PacketSoundMixin",
 		"PlaceSoundMixin",
 		"PressurePlateTypeAccess",
