@@ -25,10 +25,11 @@ import kr.asmbl.block_custom_rules.rules.Problems;
 import kr.asmbl.block_custom_rules.rules.Provenance;
 import kr.asmbl.block_custom_rules.rules.RuleFile;
 import kr.asmbl.block_custom_rules.rules.TagRef;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -582,13 +583,15 @@ public final class BcrScreen extends Screen {
 	// ── 입력 ──
 
 	@Override
-	public boolean mouseClicked(double mx, double my, int button) {
-		if (super.mouseClicked(mx, my, button)) {
+	public boolean mouseClicked(MouseButtonEvent ev, boolean doubleClick) {
+		if (super.mouseClicked(ev, doubleClick)) {
 			return true;
 		}
-		if (button != 0) {
+		if (ev.button() != 0) {
 			return false;
 		}
+		double mx = ev.x();
+		double my = ev.y();
 		for (Placed p : this.placed) {
 			Row r = p.row();
 			if (r.opt >= 0 || my < p.y() || my >= p.y() + r.h || mx < this.rowX || mx >= this.rowX + this.rowW) {
@@ -629,10 +632,13 @@ public final class BcrScreen extends Screen {
 	// ── 그리기 ──
 
 	@Override
-	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-		super.render(g, mouseX, mouseY, partialTick);
-		g.drawCenteredString(this.font, this.title, this.width / 2, 6, WHITE);
-		g.drawCenteredString(this.font, Component.translatable("bcr.help." + this.tab.key), this.width / 2, 43, GRAY);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		super.extractRenderState(g);
+		// 26.4 는 마우스 자리를 인자로 주지 않는다 — 그리기 창이 들고 있다
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		g.centeredText(this.font, this.title, this.width / 2, 6, WHITE);
+		g.centeredText(this.font, Component.translatable("bcr.help." + this.tab.key), this.width / 2, 43, GRAY);
 		String tip = null;
 		for (Placed p : this.placed) {
 			Row r = p.row();
@@ -642,7 +648,7 @@ public final class BcrScreen extends Screen {
 				OptionsFile.Line l = this.draft.get(r.opt);
 				int maxW = this.rowW - BUTTONS - (l.editable ? SOUND_W + 6 : 0);
 				String shown = this.font.plainSubstrByWidth(l.target, maxW);
-				g.drawString(this.font, shown, this.rowX, y + 6, targetColor(l));
+				g.text(this.font, shown, this.rowX, y + 6, targetColor(l));
 				if (hover && !shown.equals(l.target) && mouseX < this.rowX + maxW) {
 					tip = l.target;
 				}
@@ -661,7 +667,7 @@ public final class BcrScreen extends Screen {
 					break;
 				}
 				String shown = this.font.plainSubstrByWidth(s.text(), room);
-				g.drawString(this.font, shown, x, y + 2, s.color());
+				g.text(this.font, shown, x, y + 2, s.color());
 				x += this.font.width(shown);
 				if (!shown.equals(s.text())) {
 					cut = true;
@@ -670,7 +676,7 @@ public final class BcrScreen extends Screen {
 			}
 			if (r.copy != null) {
 				boolean on = hover && mouseX >= right;
-				g.drawString(this.font, tr("bcr.lookup.copy"), right + 2, y + 2, on ? YELLOW : AQUA);
+				g.text(this.font, tr("bcr.lookup.copy"), right + 2, y + 2, on ? YELLOW : AQUA);
 				if (on) {
 					tip = tr("bcr.lookup.copy_tip");
 				}
@@ -680,10 +686,10 @@ public final class BcrScreen extends Screen {
 			}
 		}
 		if (this.scroll > 0) {
-			g.drawString(this.font, "▲", this.rowX + this.rowW - 8, TOP - 10, GRAY);
+			g.text(this.font, "▲", this.rowX + this.rowW - 8, TOP - 10, GRAY);
 		}
 		if (this.more) {
-			g.drawString(this.font, "▼", this.rowX + this.rowW - 8, listBottom() - 2, GRAY);
+			g.text(this.font, "▼", this.rowX + this.rowW - 8, listBottom() - 2, GRAY);
 		}
 		if (tip != null) {
 			g.setTooltipForNextFrame(this.font, Component.literal(tip), mouseX, mouseY);
@@ -721,7 +727,7 @@ public final class BcrScreen extends Screen {
 	@Override
 	public void onClose() {
 		if (this.minecraft != null) {
-			this.minecraft.setScreen(this.parent);
+			this.minecraft.gui.setScreen(this.parent);
 		}
 	}
 }

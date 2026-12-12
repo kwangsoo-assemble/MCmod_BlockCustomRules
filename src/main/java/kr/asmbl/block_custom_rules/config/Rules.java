@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import kr.asmbl.block_custom_rules.game.McCatalog;
 import kr.asmbl.block_custom_rules.game.McState;
+import kr.asmbl.block_custom_rules.render.BcrQuads;
 import kr.asmbl.block_custom_rules.rules.InteractRules;
 import kr.asmbl.block_custom_rules.rules.Origin;
 import kr.asmbl.block_custom_rules.rules.Problems;
@@ -29,7 +30,7 @@ import kr.asmbl.block_custom_rules.sound.SoundRules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -141,6 +142,8 @@ public final class Rules {
 
 	/** 리소스 리로드(시작 · F3 + T · 팩 바꿈) — 규칙 파일 글을 팩 차례대로 읽어 두고 다시 푼다. */
 	public static void onResourceReload(ResourceManager rm) {
+		// 모델이 새로 구워지면 아이템 사각면 묶음도 새 것이 된다 — 옛 묶음을 쥔 사본을 버린다(풀기가 실패해도)
+		BcrQuads.clearCache();
 		try {
 			List<String> order = new ArrayList<>();
 			rm.listPacks().map(PackResources::packId).forEach(order::add);
@@ -148,9 +151,9 @@ public final class Rules {
 			for (int i = 0; i < order.size(); i++) {
 				layerOf.putIfAbsent(order.get(i), i + 1);
 			}
-			Map<ResourceLocation, List<Resource>> stacks = rm.listResourceStacks(DIR, rl -> rl.getPath().endsWith(".json"));
+			Map<Identifier, List<Resource>> stacks = rm.listResourceStacks(DIR, rl -> rl.getPath().endsWith(".json"));
 			List<PackFile> files = new ArrayList<>();
-			for (Map.Entry<ResourceLocation, List<Resource>> e : stacks.entrySet()) {
+			for (Map.Entry<Identifier, List<Resource>> e : stacks.entrySet()) {
 				for (Resource r : e.getValue()) {
 					String id = r.sourcePackId();
 					Integer layer = layerOf.get(id);
@@ -248,7 +251,7 @@ public final class Rules {
 		logProblems(next.problems);
 		Minecraft mc = Minecraft.getInstance();
 		if (mc != null && mc.level != null && renderDiffers(old, next)) {
-			mc.levelRenderer.allChanged();
+			mc.levelExtractor.allChanged();
 		}
 	}
 

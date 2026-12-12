@@ -7,17 +7,16 @@ import kr.asmbl.block_custom_rules.rules.Problems;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import org.slf4j.Logger;
 
 /**
@@ -37,17 +36,9 @@ public final class WorldHooks {
 	public static void register() {
 		Generation.errorSink((what, t) -> LOG.warn("[block_custom_rules] 세대 비우기 중 예외({}) — 나머지는 비웠다", what, t));
 
-		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
-			@Override
-			public ResourceLocation getFabricId() {
-				return ResourceLocation.fromNamespaceAndPath("block_custom_rules", "rules");
-			}
-
-			@Override
-			public void onResourceManagerReload(ResourceManager manager) {
-				Rules.onResourceReload(manager);
-			}
-		});
+		// 메인 스레드에서 한 번에 읽는다(1.21.8 `SimpleSynchronousResourceReloadListener` 와 같은 꼴) · 차례는 Fabric 기본(바닐라 뒤)
+		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Identifier.fromNamespaceAndPath("block_custom_rules", "rules"),
+				(ResourceManagerReloadListener) Rules::onResourceReload);
 
 		CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
 			if (client) {
@@ -55,7 +46,7 @@ public final class WorldHooks {
 			}
 		});
 
-		ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((mc, level) -> {
+		ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((mc, level) -> {
 			lastLevel = level;
 			Generation.bump("world change");
 			maybeToast(mc);
@@ -87,7 +78,7 @@ public final class WorldHooks {
 			return;
 		}
 		toastShown = true;
-		SystemToast.addOrUpdate(mc.getToastManager(), SystemToast.SystemToastId.PACK_LOAD_FAILURE,
+		SystemToast.addOrUpdate(mc.gui.toastManager(), SystemToast.SystemToastId.PACK_LOAD_FAILURE,
 				Component.translatable("bcr.toast.title"), Component.translatable("bcr.toast.body", errors, warnings));
 	}
 }

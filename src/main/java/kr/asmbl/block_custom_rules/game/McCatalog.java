@@ -13,7 +13,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -64,7 +64,7 @@ public final class McCatalog implements Catalog {
 	@Override
 	public boolean exists(Registry r, String id) {
 		net.minecraft.core.Registry<?> reg = registry(r);
-		ResourceLocation rl = ResourceLocation.tryParse(id);
+		Identifier rl = Identifier.tryParse(id);
 		return reg != null && rl != null && reg.containsKey(rl);
 	}
 
@@ -78,7 +78,7 @@ public final class McCatalog implements Catalog {
 	}
 
 	private static <T> Collection<String> members(net.minecraft.core.Registry<T> reg, String tagId) {
-		ResourceLocation rl = ResourceLocation.tryParse(tagId);
+		Identifier rl = Identifier.tryParse(tagId);
 		if (rl == null) {
 			return null;
 		}
@@ -89,7 +89,7 @@ public final class McCatalog implements Catalog {
 			}
 			List<String> out = new ArrayList<>();
 			for (Holder<T> h : set.get()) {
-				h.unwrapKey().ifPresent(k -> out.add(k.location().toString()));
+				h.unwrapKey().ifPresent(k -> out.add(k.identifier().toString()));
 			}
 			return out;
 		} catch (RuntimeException e) {
@@ -102,7 +102,7 @@ public final class McCatalog implements Catalog {
 	public Collection<String> blocks() {
 		if (this.blockIds == null) {
 			List<String> ids = new ArrayList<>();
-			for (ResourceLocation rl : BuiltInRegistries.BLOCK.keySet()) {
+			for (Identifier rl : BuiltInRegistries.BLOCK.keySet()) {
 				ids.add(rl.toString());
 			}
 			this.blockIds = ids;
@@ -113,7 +113,7 @@ public final class McCatalog implements Catalog {
 	@Override
 	public List<McState> states(String blockId) {
 		return this.states.computeIfAbsent(blockId, id -> {
-			ResourceLocation rl = ResourceLocation.tryParse(id);
+			Identifier rl = Identifier.tryParse(id);
 			if (rl == null || !BuiltInRegistries.BLOCK.containsKey(rl)) {
 				return List.of();
 			}

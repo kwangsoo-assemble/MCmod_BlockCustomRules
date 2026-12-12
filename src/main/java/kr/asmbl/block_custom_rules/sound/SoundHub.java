@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import kr.asmbl.block_custom_rules.config.Rules;
 import kr.asmbl.block_custom_rules.debug.SoundDebugger;
+import kr.asmbl.block_custom_rules.game.McSounds;
 import kr.asmbl.block_custom_rules.rules.Resolved;
 import kr.asmbl.block_custom_rules.step.FootstepEngine;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -14,10 +15,10 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 
@@ -115,7 +116,7 @@ public final class SoundHub {
 					return null;
 				}
 				state = level.getBlockState(pos);
-				owner = SoundOwners.owns(state, id);
+				owner = SoundOwners.owns(level, state, id);
 			}
 			if (state == null) {
 				if (tr != null) {
@@ -192,9 +193,8 @@ public final class SoundHub {
 				continue;
 			}
 			BlockState s = level.getBlockState(p);
-			SoundType t = s.getSoundType();
-			SoundEvent orig = "fall".equals(action) ? t.getFallSound() : t.getStepSound();
-			if (id.equals(orig.location().toString())) {
+			BlockSoundSet t = McSounds.of(level, s);
+			if (id.equals(McSounds.id("fall".equals(action) ? t.fallSound() : t.stepSound()))) {
 				return s;
 			}
 		}
@@ -203,20 +203,20 @@ public final class SoundHub {
 
 	/** 리팩 · 바닐라 `sounds.json` 에 정의된 이름인가(빈 목록 = 정의됨 · 무음). */
 	public static boolean defined(String name) {
-		ResourceLocation rl = ResourceLocation.tryParse(name);
+		Identifier rl = Identifier.tryParse(name);
 		return rl != null && Minecraft.getInstance().getSoundManager().getSoundEvent(rl) != null;
 	}
 
 	/** 게임 레지스트리 소리인가(바닐라 · 모드가 등록한 소리). */
 	public static boolean registered(String name) {
-		ResourceLocation rl = ResourceLocation.tryParse(name);
+		Identifier rl = Identifier.tryParse(name);
 		return rl != null && BuiltInRegistries.SOUND_EVENT.containsKey(rl);
 	}
 
 	/** 이름 → 소리 — 등록 소리면 그것 · 아니면 거리 따라 줄어드는 새 소리(리팩에만 있는 이름). */
 	public static SoundEvent event(String name) {
 		return EVENTS.computeIfAbsent(name, n -> {
-			ResourceLocation rl = ResourceLocation.parse(n);
+			Identifier rl = Identifier.parse(n);
 			return BuiltInRegistries.SOUND_EVENT.containsKey(rl) ? BuiltInRegistries.SOUND_EVENT.getValue(rl) : SoundEvent.createVariableRangeEvent(rl);
 		});
 	}

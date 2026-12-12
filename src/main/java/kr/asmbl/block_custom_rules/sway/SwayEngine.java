@@ -103,7 +103,7 @@ public final class SwayEngine {
 		}
 
 		if (Rules.anySway()) {
-			collect(level, mc.gameRenderer.getMainCamera().getPosition());
+			collect(level, mc.gameRenderer.mainCamera().position());
 		} else {
 			SUMS.clear();
 		}
@@ -238,6 +238,6 @@ public final class SwayEngine {
 		int x = BlockPos.getX(t.anchor);
 		int y = BlockPos.getY(t.anchor);
 		int z = BlockPos.getZ(t.anchor);
-		mc.levelRenderer.setBlocksDirty(x, y, z, x, y + t.height - 1, z);
+		mc.levelExtractor.setBlocksDirty(x, y, z, x, y + t.height - 1, z);
 	}
 }

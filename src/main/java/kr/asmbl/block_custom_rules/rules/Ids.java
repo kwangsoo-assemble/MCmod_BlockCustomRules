@@ -1,7 +1,7 @@
 package kr.asmbl.block_custom_rules.rules;
 
 /**
- * `ns:path` 이름 다루기 — 바닐라 ResourceLocation 과 같은 글자만 받는다(마인크래프트 클래스 없이).
+ * `ns:path` 이름 다루기 — 바닐라 Identifier 과 같은 글자만 받는다(마인크래프트 클래스 없이).
  */
 public final class Ids {
 	private Ids() {

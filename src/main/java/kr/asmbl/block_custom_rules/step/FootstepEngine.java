@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Objects;
 import kr.asmbl.block_custom_rules.config.Rules;
 import kr.asmbl.block_custom_rules.debug.SoundDebugger;
+import kr.asmbl.block_custom_rules.game.McSounds;
 import kr.asmbl.block_custom_rules.game.McWorldProbe;
 import kr.asmbl.block_custom_rules.rules.StateView;
 import kr.asmbl.block_custom_rules.sound.SoundRules;
@@ -33,7 +34,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -142,7 +144,7 @@ public final class FootstepEngine {
 			return;
 		}
 		try {
-			Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+			Vec3 cam = mc.gameRenderer.mainCamera().position();
 			List<LivingEntity> near = new ArrayList<>();
 			EntityTracker.forEach(level, e -> {
 				if (e instanceof LivingEntity l && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand) && l.distanceToSqr(cam) <= RANGE * RANGE) {
@@ -281,8 +283,8 @@ public final class FootstepEngine {
 		if (r != null && r.soundCategory() != null) {
 			return r.soundCategory();
 		}
-		SoundType t = s.getSoundType();
-		return t == SoundType.EMPTY ? null : "vanilla#" + System.identityHashCode(t);
+		String set = McSounds.setId(s);
+		return set == null ? null : "vanilla#" + set;
 	}
 
 	/** 발 하나의 블록들(D27 · D29) — 발 자리(몸 방향 좌우 0.2 × 크기)가 공기 · 빈 소리면 바닐라 받침 블록. */
@@ -297,14 +299,14 @@ public final class FootstepEngine {
 			return thin;
 		}
 		BlockState ground = level.getBlockState(gp);
-		if (ground.isAir() || ground.getSoundType() == SoundType.EMPTY) {
+		if (ground.isAir() || McSounds.silent(ground)) {
 			gp = Math.abs(y - p.getY()) < 1.0e-6 ? p.getOnPosLegacy() : BlockPos.containing(p.getX(), y - 0.2, p.getZ());
 			if (!level.hasChunkAt(gp)) {
 				return null;
 			}
 			ground = level.getBlockState(gp);
 			// ⚠ 공기의 소리 종류는 돌이다 — 끝내 공기면 소리를 내지 않는다(점프 때 공기를 «돌» 로 밟던 것)
-			if (ground.isAir() || ground.getSoundType() == SoundType.EMPTY) {
+			if (ground.isAir() || McSounds.silent(ground)) {
 				return null;
 			}
 		}
@@ -316,7 +318,7 @@ public final class FootstepEngine {
 		Resolved fr = Rules.get(feet);
 		if (VanillaSteps.inside(feet.getBlock())) {
 			// 안쪽 블록 — 리팩에 그 종류의 through 가 있으면 땅 + 지나감 · 없으면 땅 대신(바닐라)
-			return hasName(feet, "through") ? new Foot(ground, null, feet, ground, gp) : new Foot(feet, null, null, ground, gp);
+			return hasName(level, feet, "through") ? new Foot(ground, null, feet, ground, gp) : new Foot(feet, null, null, ground, gp);
 		}
 		if (VanillaSteps.combination(feet.getBlock()) || (fr != null && fr.stepAsGround())) {
 			return new Foot(feet, ground, null, ground, gp);
@@ -336,13 +338,13 @@ public final class FootstepEngine {
 	private static Foot thinSupport(ClientLevel level, BlockPos gp, double y) {
 		BlockPos up = gp.above();
 		BlockState s = level.getBlockState(up);
-		if (s.isAir() || s.getSoundType() == SoundType.EMPTY || VanillaSteps.inside(s.getBlock())) {
+		if (s.isAir() || McSounds.silent(s) || VanillaSteps.inside(s.getBlock())) {
 			return null;
 		}
 		Resolved r = Rules.get(s);
 		if (VanillaSteps.combination(s.getBlock()) || (r != null && r.stepAsGround())) {
 			BlockState below = level.getBlockState(gp);
-			if (!below.isAir() && below.getSoundType() != SoundType.EMPTY) {
+			if (!below.isAir() && !McSounds.silent(below)) {
 				return null;
 			}
 		}
@@ -416,7 +418,7 @@ public final class FootstepEngine {
 		if (eq == null) {
 			return null;
 		}
-		String id = eq.equipSound().unwrapKey().map(k -> k.location().toString()).orElse(null);
+		String id = eq.equipSound().flatMap(net.minecraft.core.Holder::unwrapKey).map(k -> k.identifier().toString()).orElse(null);
 		if (id == null) {
 			return null;
 		}
@@ -432,12 +434,13 @@ public final class FootstepEngine {
 	}
 
 	/** 그 블록의 소리 종류 — 규칙의 종류 · 없으면 바닐라 걸음 소리의 가운데 이름(`minecraft:<가운데>`) · 빈 소리면 null. */
-	public static String category(BlockState s) {
+	public static String category(LevelReader level, BlockState s) {
 		Resolved r = Rules.get(s);
 		if (r != null && r.soundCategory() != null) {
 			return r.soundCategory();
 		}
-		String mid = SoundNames.mid(s.getSoundType().getStepSound().location().toString());
+		String step = McSounds.id(McSounds.of(level, s).stepSound());
+		String mid = step == null ? null : SoundNames.mid(step);
 		return mid == null ? null : "minecraft:" + mid;
 	}
 
@@ -454,8 +457,8 @@ public final class FootstepEngine {
 		return SoundHub.defined(name) && !SoundNames.vanillaNotFootstep(name, SoundHub.registered(name));
 	}
 
-	private static boolean hasName(BlockState s, String action) {
-		String cat = category(s);
+	private static boolean hasName(LevelReader level, BlockState s, String action) {
+		String cat = category(level, s);
 		return cat != null && Rules.snapshot().categories.find(cat, action, StepTracker.PARENTS_WALK, FootstepEngine::stepNamed) != null;
 	}
 
@@ -465,7 +468,7 @@ public final class FootstepEngine {
 		if (mix.volume(channel) <= 0.0F) {
 			return;
 		}
-		String cat = category(state);
+		String cat = category(level, state);
 		if (cat == null) {
 			return;
 		}
@@ -476,15 +479,16 @@ public final class FootstepEngine {
 		}
 		Map<String, String> parents = running ? StepTracker.PARENTS_RUN : StepTracker.PARENTS_WALK;
 		String name = snap.categories.find(cat, action, parents, FootstepEngine::stepNamed);
-		SoundType t = state.getSoundType();
+		BlockSoundSet t = McSounds.of(level, state);
 		String note = action + (mode == Mode.MUFFLED ? " · muffled" : "");
 		if (name == null) {
 			// 웅크림 · 지나감 · 입장 · 퇴장 · 정지는 리팩에 이름이 있을 때만(바닐라에 없는 소리)
 			if (mode == Mode.THROUGH || StepTracker.isSneak(action) || action.startsWith("stand")) {
 				return;
 			}
-			SoundEvent ev = t.getStepSound();
-			if (ev == SoundEvents.EMPTY) {
+			// 26.4 는 빈 걸음이 «소리 없음» 이다(1.21.8 `SoundEvents.EMPTY` 자리)
+			SoundEvent ev = McSounds.event(t.stepSound());
+			if (ev == null) {
 				return;
 			}
 			vanillaPlay(mc, level, p, ev, t, mode, action, cam, mix, channel, state, note);
@@ -497,17 +501,17 @@ public final class FootstepEngine {
 		// 리팩 이름 · 겹 소리 — 리팩 정의대로(D16 · D21) · 겹침 아래만 바닐라 비율(0.05 / 0.15 · 높낮이 0.8)
 		float mv = mode == Mode.MUFFLED ? 1.0F / 3.0F : 1.0F;
 		float mp = mode == Mode.MUFFLED ? 0.8F : 1.0F;
-		for (SoundRules.Play pl : snap.sound.expand(name, level.random::nextDouble)) {
+		for (SoundRules.Play pl : snap.sound.expand(name, level.getRandom()::nextDouble)) {
 			emit(mc, level, p, SoundHub.event(pl.name()), pl.volume() * mv * mix.volume(channel), pl.pitch() * mp * mix.pitch(channel),
 					pl.delayMs() + mix.delay(channel), cam, state, note);
 		}
 	}
 
 	/** 바닐라답게 — 종류 음량 × 0.15(먹먹 0.05 · 높낮이 0.8) · `wander` 반 · 섞기 배율. */
-	private static void vanillaPlay(Minecraft mc, ClientLevel level, LivingEntity p, SoundEvent ev, SoundType t, Mode mode, String action, Vec3 cam,
+	private static void vanillaPlay(Minecraft mc, ClientLevel level, LivingEntity p, SoundEvent ev, BlockSoundSet t, Mode mode, String action, Vec3 cam,
 			MixResult mix, String channel, BlockState state, String note) {
-		float vol = t.getVolume() * (mode == Mode.MUFFLED ? 0.05F : 0.15F) * StepTracker.vanillaFactor(action) * mix.volume(channel);
-		float pitch = t.getPitch() * (mode == Mode.MUFFLED ? 0.8F : 1.0F) * mix.pitch(channel);
+		float vol = t.volume() * (mode == Mode.MUFFLED ? 0.05F : 0.15F) * StepTracker.vanillaFactor(action) * mix.volume(channel);
+		float pitch = t.pitch() * (mode == Mode.MUFFLED ? 0.8F : 1.0F) * mix.pitch(channel);
 		emit(mc, level, p, ev, vol, pitch, mix.delay(channel), cam, state, note);
 	}
 
@@ -518,7 +522,7 @@ public final class FootstepEngine {
 		if (!named(name)) {
 			return;
 		}
-		for (SoundRules.Play pl : rules.expand(name, level.random::nextDouble)) {
+		for (SoundRules.Play pl : rules.expand(name, level.getRandom()::nextDouble)) {
 			emit(mc, level, p, SoundHub.event(pl.name()), pl.volume() * mix.volume(channel), pl.pitch() * mix.pitch(channel), pl.delayMs() + mix.delay(channel),
 					cam, state, action + " · add");
 		}
@@ -531,7 +535,7 @@ public final class FootstepEngine {
 		}
 		t.chime = Math.min(1.0F, t.chime * (float) Math.pow(0.997, p.tickCount - t.lastChimeTick) + 0.07F);
 		t.lastChimeTick = p.tickCount;
-		String cat = category(ground);
+		String cat = category(level, ground);
 		String name = cat == null ? null : Rules.snapshot().categories.find(cat, "chime", Map.of(), FootstepEngine::named);
 		if (name != null && Rules.snapshot().sound.hasLayers(name)) {
 			playNamed(mc, level, p, name, cam, mix, "chime", ground, "chime");
@@ -539,8 +543,8 @@ public final class FootstepEngine {
 		}
 		boolean vanilla = name == null || SoundHub.registered(name);
 		SoundEvent ev = name == null ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundHub.event(name);
-		float vol = (vanilla ? 0.1F + t.chime * 1.2F : Rules.snapshot().sound.volume.roll(level.random::nextDouble)) * mix.volume("chime");
-		float pitch = (vanilla ? 0.5F + t.chime * level.random.nextFloat() * 1.2F : Rules.snapshot().sound.pitch.roll(level.random::nextDouble))
+		float vol = (vanilla ? 0.1F + t.chime * 1.2F : Rules.snapshot().sound.volume.roll(level.getRandom()::nextDouble)) * mix.volume("chime");
+		float pitch = (vanilla ? 0.5F + t.chime * level.getRandom().nextFloat() * 1.2F : Rules.snapshot().sound.pitch.roll(level.getRandom()::nextDouble))
 				* mix.pitch("chime");
 		emit(mc, level, p, ev, vol, pitch, mix.delay("chime"), cam, ground, "chime");
 	}
@@ -552,12 +556,12 @@ public final class FootstepEngine {
 			return;
 		}
 		if (SoundDebugger.active()) {
-			String cat = category(block);
+			String cat = category(level, block);
 			SoundDebugger.record(SoundDebugger.Origin.ENGINE, p.getX(), p.getY(), p.getZ(), ev.location().toString(), null, action,
 					SoundHub.describe(block) + (cat == null ? "" : " (" + cat + ")"), false);
 		}
 		SimpleSoundInstance si = new SimpleSoundInstance(ev, curSource, Math.min(vol, VOLUME_CAP), pitch / curSize,
-				RandomSource.create(level.random.nextLong()), p.getX(), p.getY(), p.getZ());
+				RandomSource.create(level.getRandom().nextLong()), p.getX(), p.getY(), p.getZ());
 		double dist = Math.sqrt(p.distanceToSqr(cam));
 		long delay = Math.max(0, delayMs) * 1_000_000L;
 		if (p != mc.player && dist > FAR) {
@@ -606,11 +610,11 @@ public final class FootstepEngine {
 					if (!level.hasChunkAt(m)) {
 						continue;
 					}
-					SoundType t = level.getBlockState(m).getSoundType();
-					if (!id.equals(t.getStepSound().location().toString())) {
+					BlockSoundSet t = McSounds.of(level, level.getBlockState(m));
+					if (!id.equals(McSounds.id(t.stepSound()))) {
 						continue;
 					}
-					if (near(vol, t.getVolume() * 0.15F) && near(pitch, t.getPitch()) || near(vol, t.getVolume() * 0.05F) && near(pitch, t.getPitch() * 0.8F)) {
+					if (near(vol, t.volume() * 0.15F) && near(pitch, t.pitch()) || near(vol, t.volume() * 0.05F) && near(pitch, t.pitch() * 0.8F)) {
 						return true;
 					}
 				}

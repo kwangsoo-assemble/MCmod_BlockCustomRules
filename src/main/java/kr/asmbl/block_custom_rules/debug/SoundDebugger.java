@@ -1,21 +1,22 @@
 package kr.asmbl.block_custom_rules.debug;
 
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayDeque;
 import java.util.Iterator;
 import kr.asmbl.block_custom_rules.world.Generation;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
 /**
@@ -73,7 +74,6 @@ public final class SoundDebugger {
 	private static boolean on;
 	private static int radius = DEFAULT_RADIUS;
 	private static Mode mode = Mode.BLOCKS;
-	private static MultiBufferSource.BufferSource buffer;
 	private static boolean warned;
 
 	private SoundDebugger() {
@@ -152,8 +152,8 @@ public final class SoundDebugger {
 		}
 	}
 
-	/** 월드 그리기(엔티티 뒤) — 예외는 그 프레임만 끈다. */
-	public static void render(WorldRenderContext ctx) {
+	/** 월드 그리기 제출(엔티티 · 블록 엔티티 뒤) — 예외는 그 프레임만 끈다. */
+	public static void render(LevelSubmitContext ctx) {
 		if (!on || ENTRIES.isEmpty()) {
 			return;
 		}
@@ -167,8 +167,8 @@ public final class SoundDebugger {
 		}
 	}
 
-	private static void draw(WorldRenderContext ctx) {
-		ClientLevel level = ctx.world();
+	private static void draw(LevelSubmitContext ctx) {
+		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null) {
 			ENTRIES.clear();
 			return;
@@ -187,11 +187,11 @@ public final class SoundDebugger {
 		}
 		Minecraft mc = Minecraft.getInstance();
 		Font font = mc.font;
-		Vec3 cam = ctx.camera().getPosition();
-		PoseStack ps = ctx.matrixStack() != null ? ctx.matrixStack() : new PoseStack();
-		if (buffer == null) {
-			buffer = MultiBufferSource.immediate(new ByteBufferBuilder(1 << 16));
-		}
+		CameraRenderState camera = ctx.levelState().cameraRenderState;
+		Vec3 cam = camera.pos;
+		// 26.4 는 바로 그리지 않고 제출만 한다 — 그리기는 바닐라가 한 프레임 끝에 몰아서(제 버퍼 · endBatch 가 없다)
+		PoseStack ps = ctx.poseStack();
+		SubmitNodeCollector out = ctx.submitNodeCollector();
 		double r2 = (double) radius * radius;
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		for (Entry e : ENTRIES) {
@@ -209,20 +209,18 @@ public final class SoundDebugger {
 			int alpha = Math.max(0x30, (int) (255 * life));
 			ps.pushPose();
 			ps.translate(dx, dy + 0.6 + e.stack * STACK_STEP, dz);
-			ps.mulPose(ctx.camera().rotation());
+			ps.rotate(camera.orientation);
 			ps.scale(0.02F, -0.02F, 0.02F);
-			Matrix4f m = ps.last().pose();
 			for (int i = 0; i < e.lines.length; i++) {
 				String line = e.lines[i];
 				if (line.isEmpty()) {
 					continue;
 				}
 				int color = (alpha << 24) | (i == 0 ? e.color : WHITE);
-				font.drawInBatch(line, -font.width(line) / 2.0F, i * 10.0F - 15.0F, color, false, m, buffer, Font.DisplayMode.SEE_THROUGH,
-						(alpha / 3) << 24, LightTexture.FULL_BRIGHT);
+				out.submitText(ps, -font.width(line) / 2.0F, i * 10.0F - 15.0F, FormattedCharSequence.forward(line, Style.EMPTY), false,
+						Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT, color, (alpha / 3) << 24, 0);
 			}
 			ps.popPose();
 		}
-		buffer.endBatch();
 	}
 }

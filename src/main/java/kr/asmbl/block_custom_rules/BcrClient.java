@@ -6,7 +6,7 @@ import kr.asmbl.block_custom_rules.debug.SoundDebugger;
 import kr.asmbl.block_custom_rules.step.FootstepEngine;
 import kr.asmbl.block_custom_rules.track.EntityTracker;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import kr.asmbl.block_custom_rules.config.OptionsFile;
 import kr.asmbl.block_custom_rules.sway.SwayEngine;
 import kr.asmbl.block_custom_rules.world.Generation;
@@ -28,7 +28,7 @@ public final class BcrClient implements ClientModInitializer {
 		// 추적기가 먼저 — 엔진 · 휘기가 그 목록을 쓴다
 		ClientTickEvents.END_CLIENT_TICK.register(EntityTracker::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(FootstepEngine::tick);
-		WorldRenderEvents.AFTER_ENTITIES.register(SoundDebugger::render);
+		LevelRenderEvents.COLLECT_SUBMITS.register(SoundDebugger::render);
 		BcrCommand.register();
 	}
 }

@@ -33,7 +33,7 @@ public final class EntityTracker {
 		if (level == null) {
 			return;
 		}
-		Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+		Vec3 cam = mc.gameRenderer.mainCamera().position();
 		for (Entity e : level.getEntities((Entity) null, new AABB(cam, cam).inflate(RANGE), Entity::isAlive)) {
 			IDS.add(e.getId());
 		}

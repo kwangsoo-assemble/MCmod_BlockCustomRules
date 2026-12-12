@@ -1,7 +1,7 @@
 package kr.asmbl.block_custom_rules.command;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -19,9 +19,9 @@ import kr.asmbl.block_custom_rules.sound.SoundHub;
 import kr.asmbl.block_custom_rules.sound.SoundNames;
 import kr.asmbl.block_custom_rules.step.StepTracker;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.resources.Identifier;
 import kr.asmbl.block_custom_rules.game.McState;
 import kr.asmbl.block_custom_rules.rules.Field;
 import kr.asmbl.block_custom_rules.rules.Problems;
@@ -61,7 +61,7 @@ public final class BcrCommand {
 				.suggests(BcrCommand::tagSuggest).executes(BcrCommand::blocksFromTag)))
 			.then(literal("rule")
 				.executes(c -> rule(c, lookedAt()))
-				.then(argument("block", BlockStateArgument.block(ctx))
+				.then(argument("block", BlockStateArgument.block())
 					.executes(c -> rule(c, c.getArgument("block", BlockInput.class).getState()))))
 			.then(literal("debug").then(literal("sound")
 				.executes(c -> debug(c, !SoundDebugger.active(), SoundDebugger.radius(), SoundDebugger.mode()))
@@ -71,7 +71,7 @@ public final class BcrCommand {
 					.then(argument("radius", IntegerArgumentType.integer(1, SoundDebugger.MAX_RADIUS))
 						.executes(c -> debug(c, true, IntegerArgumentType.getInteger(c, "radius"), SoundDebugger.Mode.BLOCKS))
 						.then(argument("mode", StringArgumentType.word())
-							.suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] { "blocks", "all", "blocked" }, b))
+							.suggests((c, b) -> SuggestionContext.suggest(new String[] { "blocks", "all", "blocked" }, b))
 							.executes(c -> debug(c, true, IntegerArgumentType.getInteger(c, "radius"), SoundDebugger.Mode.parse(StringArgumentType.getString(c, "mode")))))))))
 			.then(literal("sound")
 				.then(literal("names").then(category().executes(BcrCommand::names)))
@@ -90,14 +90,14 @@ public final class BcrCommand {
 		for (String g : Rules.snapshot().table.groupNames(kr.asmbl.block_custom_rules.rules.Registry.BLOCK)) {
 			ids.add("#" + g);
 		}
-		return SharedSuggestionProvider.suggest(ids, b);
+		return SuggestionContext.suggest(ids, b);
 	}
 
 	/** 맨 위 층(모드 옵션)에서 본 블록 묶음 구성원 — 서버 태그 위에 리팩 · 모드 옵션 `groups` 재정의를 다 접은 것. */
 	private static int blocksFromTag(CommandContext<FabricClientCommandSource> c) {
 		String raw = StringArgumentType.getString(c, "tag").trim();
 		String id = raw.startsWith("#") ? raw.substring(1) : raw;
-		ResourceLocation rl = id.isEmpty() ? null : ResourceLocation.tryParse(id);
+		Identifier rl = id.isEmpty() ? null : Identifier.tryParse(id);
 		if (rl == null) {
 			c.getSource().sendError(Component.translatable("bcr.cmd.tag_bad"));
 			return 0;
@@ -131,15 +131,15 @@ public final class BcrCommand {
 	}
 
 	/** 소리 종류 인자 — 리팩 · 모드 옵션에 나오는 종류를 제안한다. */
-	private static RequiredArgumentBuilder<FabricClientCommandSource, ResourceLocation> category() {
-		return argument("category", ResourceLocationArgument.id()).suggests((c, b) -> {
+	private static RequiredArgumentBuilder<FabricClientCommandSource, Identifier> category() {
+		return argument("category", IdentifierArgument.id()).suggests((c, b) -> {
 			Set<String> ids = new TreeSet<>(Rules.snapshot().categories.all().keySet());
 			for (Resolved r : Rules.snapshot().table.all().values()) {
 				if (r.soundCategory() != null) {
 					ids.add(r.soundCategory());
 				}
 			}
-			return SharedSuggestionProvider.suggest(ids, b);
+			return SuggestionContext.suggest(ids, b);
 		});
 	}
 
@@ -158,7 +158,7 @@ public final class BcrCommand {
 			"enter", "exit", "step_sneak", "climb_sneak", "chime", "place", "break", "hit", "fall" };
 
 	private static int names(CommandContext<FabricClientCommandSource> c) {
-		String cat = c.getArgument("category", ResourceLocation.class).toString();
+		String cat = c.getArgument("category", Identifier.class).toString();
 		SoundCategories cats = Rules.snapshot().categories;
 		StringBuilder chain = new StringBuilder(cat);
 		String p = cats.get(cat) == null ? null : cats.get(cat).parent();
@@ -184,7 +184,7 @@ public final class BcrCommand {
 
 	/** `sounds.json` 뼈대 — 지금 찾아지는 소리를 그대로 가리키는 이름들(바꿀 곳만 고치면 된다) · 클립보드로. */
 	private static int template(CommandContext<FabricClientCommandSource> c) {
-		String cat = c.getArgument("category", ResourceLocation.class).toString();
+		String cat = c.getArgument("category", Identifier.class).toString();
 		SoundCategories cats = Rules.snapshot().categories;
 		JsonObject root = new JsonObject();
 		for (String a : NAMES) {

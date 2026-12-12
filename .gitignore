@@ -31,3 +31,6 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# Sodium jar 사본 (26.4 프로필 mods — 저장소에 올리지 않는다)
+.libs/*

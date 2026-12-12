@@ -12,19 +12,22 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import kr.asmbl.block_custom_rules.game.McSounds;
 import kr.asmbl.block_custom_rules.mixin.ButtonTypeAccess;
 import kr.asmbl.block_custom_rules.mixin.PressurePlateTypeAccess;
 import kr.asmbl.block_custom_rules.mixin.TrapDoorTypeAccess;
 import kr.asmbl.block_custom_rules.mixin.WoodTypeAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -46,24 +49,26 @@ public final class SoundOwners {
 	private SoundOwners() {
 	}
 
-	public static boolean owns(BlockState state, String soundId) {
+	/** @param level 소리 묶음을 찾을 월드(26.4 는 묶음이 월드 레지스트리에 있다) */
+	public static boolean owns(LevelReader level, BlockState state, String soundId) {
 		Entry e = CACHE.computeIfAbsent(state.getBlock(), SoundOwners::entry);
-		return SoundDecision.owns(soundId, e.path, typeMids(state.getSoundType()), e.setNames, e.aliases);
+		return SoundDecision.owns(soundId, e.path, typeMids(McSounds.of(level, state)), e.setNames, e.aliases);
 	}
 
-	/** 소리 종류 다섯 이름의 가운데 마디. */
-	static Set<String> typeMids(SoundType t) {
+	/** 소리 묶음 다섯 이름의 가운데 마디 — 빈 소리는 건너뛴다. */
+	static Set<String> typeMids(BlockSoundSet t) {
 		Set<String> out = new HashSet<>(8);
-		add(out, t.getStepSound());
-		add(out, t.getFallSound());
-		add(out, t.getHitSound());
-		add(out, t.getPlaceSound());
-		add(out, t.getBreakSound());
+		add(out, t.stepSound());
+		add(out, t.fallSound());
+		add(out, t.hitSound());
+		add(out, t.placeSound());
+		add(out, t.breakSound());
 		return out;
 	}
 
-	private static void add(Set<String> out, SoundEvent e) {
-		String m = SoundNames.mid(e.location().toString());
+	private static void add(Set<String> out, java.util.Optional<Holder<SoundEvent>> e) {
+		String id = McSounds.id(e);
+		String m = id == null ? null : SoundNames.mid(id);
 		if (m != null) {
 			out.add(m);
 		}

@@ -32,12 +32,12 @@ public final class McWorldProbe implements WorldProbe {
 
 	@Override
 	public String biome(int x, int y, int z) {
-		return this.level.getBiome(pos(x, y, z)).unwrapKey().map(k -> k.location().toString()).orElse(null);
+		return this.level.getBiome(pos(x, y, z)).unwrapKey().map(k -> k.identifier().toString()).orElse(null);
 	}
 
 	@Override
 	public String dimension() {
-		return this.level.dimension().location().toString();
+		return this.level.dimension().identifier().toString();
 	}
 
 	@Override
@@ -84,7 +84,8 @@ public final class McWorldProbe implements WorldProbe {
 
 	@Override
 	public long dayTime() {
-		return this.level.getDayTime();
+		// 26.4 는 시각이 차원마다 시계로 갈렸다 — 1.21.8 `getDayTime` 처럼 어느 차원에서나 같은 값인 오버월드 시계를 본다(차원 기본 시계는 네더 · 엔드에서 0)
+		return this.level.getOverworldClockTime();
 	}
 
 	/** 블록 상태를 규칙 핵심 창으로. */

@@ -10,13 +10,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import org.slf4j.Logger;
 
 /**
  * 바닐라 걸음 목록(D32) — 1.21.8 태그 `combination_step_sound_blocks` · `inside_step_sound_blocks` · `crystal_sound_blocks` 를 jar 안
- * `data/vanilla_steps.json` 으로 옮겨 둔 것. 데이터팩이 태그를 바꿔도 이 모드 판정은 안 바뀐다(🙋 데이터팩 태그 무시).
+ * `data/vanilla_steps.json` 으로 옮겨 둔 것(26.4 바닐라 태그도 같은 구성 · 실측). 데이터팩이 태그를 바꿔도 이 모드 판정은 안 바뀐다(🙋 데이터팩 태그 무시).
  */
 public final class VanillaSteps {
 	private static final Logger LOG = LogUtils.getLogger();
@@ -70,7 +70,7 @@ public final class VanillaSteps {
 			return;
 		}
 		for (JsonElement e : a.getAsJsonArray()) {
-			ResourceLocation rl = ResourceLocation.tryParse(e.getAsString());
+			Identifier rl = Identifier.tryParse(e.getAsString());
 			if (rl != null && BuiltInRegistries.BLOCK.containsKey(rl)) {
 				out.add(BuiltInRegistries.BLOCK.getValue(rl));
 			}
