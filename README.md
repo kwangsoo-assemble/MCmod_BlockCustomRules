@@ -253,7 +253,7 @@ main (1.21.8) is unchanged, and this README is kept identical on both branches (
 |---|---|
 | Game version | Minecraft 26.4 (Fabric) |
 | Java | 25 |
-| Mod version | `3.2.1+26.4` |
+| Mod version | `3.2.2+26.4` |
 | Requires | Fabric Loader 0.20.1+ · Fabric API `0.169.3+26.4` |
 | Works with | Sodium `0.9.4+mc26.4` · Iris `1.12.4+mc26.4` · Mod Menu `22` |
 | Release | `v3.2.1+26.4` (2026-12-12) — not marked «Latest», so it never mixes with the 1.21.8 build |
@@ -268,8 +268,9 @@ main (1.21.8) is unchanged, and this README is kept identical on both branches (
   - Frame start is `LevelRenderer.render` · Sodium cull pass is `AbstractBlockRenderContext.shouldDrawSide(Direction)`
 - In 26.4 the block place sound takes a `Holder<SoundEvent>`, and the while-breaking sound comes from a lambda in `ClientLevel.playBreakingSound` — if that lambda is renamed, only the while-breaking sound rule silently drops out
 - In 26.4 sweet berry bushes are harvested on the server only, so the client predicts nothing there — `interact` `predict: false` matters for blocks the client changes first (trapdoors · doors · levers …)
+- With Figura (quadaFork 26.4 · `0.1.6.32` or later), a player whose avatar calls `host:setStepSounds(false)` is treated like a silent player — this mod plays no footsteps for them (read by reflection · nothing is needed without Figura · `3.2.2`)
 - ⚠ The Sodium side relies on Sodium 0.9.4 internals (`BlockRenderer.renderModel` · `processQuad` · `AbstractBlockRenderContext.shouldDrawSide`) — recheck when Sodium is updated
-- Build: JDK 25 · Loom 1.19.7 without mappings (26.x is not obfuscated) · Gradle 9.8 · a Sodium jar in `.libs/` (`sodium-fabric-0.9.4+mc26.4.jar` · compile only) → `build/libs/block_custom_rules-3.2.1+26.4.jar`
+- Build: JDK 25 · Loom 1.19.7 without mappings (26.x is not obfuscated) · Gradle 9.8 · a Sodium jar in `.libs/` (`sodium-fabric-0.9.4+mc26.4.jar` · compile only) → `build/libs/block_custom_rules-3.2.2+26.4.jar`
 
 ## Build
 
@@ -542,7 +543,7 @@ main(1.21.8)은 그대로이고, 이 README 는 두 가지(`main` · `26.4`)에 
 |---|---|
 | 게임 버전 | Minecraft 26.4 (Fabric) |
 | Java | 25 |
-| 모드 버전 | `3.2.1+26.4` |
+| 모드 버전 | `3.2.2+26.4` |
 | 필요한 것 | Fabric Loader 0.20.1+ · Fabric API `0.169.3+26.4` |
 | 함께 쓰면 | Sodium `0.9.4+mc26.4` · Iris `1.12.4+mc26.4` · Mod Menu `22` |
 | 릴리스 | `v3.2.1+26.4`(2026-12-12) — 1.21.8 판과 섞이지 않게 «Latest» 로 표시하지 않는다 |
@@ -557,8 +558,9 @@ main(1.21.8)은 그대로이고, 이 README 는 두 가지(`main` · `26.4`)에 
   - 프레임 머리는 `LevelRenderer.render` · Sodium 컬링 패스는 `AbstractBlockRenderContext.shouldDrawSide(Direction)`
 - 26.4 에서 블록 놓기 소리는 `Holder<SoundEvent>` 를 받고, 부수는 중 소리는 `ClientLevel.playBreakingSound` 의 람다에서 난다 — 그 람다 이름이 바뀌면 부수는 중 소리 규칙만 조용히 빠진다
 - 26.4 의 달콤한 열매 덤불은 서버에서만 수확해 클라가 미리 바꾸는 것이 없다 — `interact` `predict: false` 는 클라가 먼저 바꾸는 블록(다락문 · 문 · 레버 등)에서 뜻이 있다
+- Figura(quadaFork 26.4 · `0.1.6.32` 부터)가 있으면 아바타가 `host:setStepSounds(false)` 를 부른 플레이어는 무음 플레이어처럼 다룬다 — 이 모드가 발소리를 내지 않는다(반사로 읽는다 · Figura 가 없으면 아무것도 필요 없다 · `3.2.2`)
 - ⚠ Sodium 쪽은 Sodium 0.9.4 내부 이름(`BlockRenderer.renderModel` · `processQuad` · `AbstractBlockRenderContext.shouldDrawSide`)에 기댄다 — Sodium 판을 올리면 다시 본다
-- 빌드: JDK 25 · 매핑 없는 Loom 1.19.7(26.x 는 난독화가 없다) · Gradle 9.8 · `.libs/` 에 Sodium jar(`sodium-fabric-0.9.4+mc26.4.jar` · 컴파일 전용) → `build/libs/block_custom_rules-3.2.1+26.4.jar`
+- 빌드: JDK 25 · 매핑 없는 Loom 1.19.7(26.x 는 난독화가 없다) · Gradle 9.8 · `.libs/` 에 Sodium jar(`sodium-fabric-0.9.4+mc26.4.jar` · 컴파일 전용) → `build/libs/block_custom_rules-3.2.2+26.4.jar`
 
 ## 빌드
 

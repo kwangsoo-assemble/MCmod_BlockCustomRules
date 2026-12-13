@@ -165,7 +165,7 @@ public final class FootstepEngine {
 				}
 				n++;
 				HANDLED.add(p.getId());
-				if (p.isSilent()) {
+				if (p.isSilent() || FiguraMute.steps(p)) {
 					continue;
 				}
 				live.add(p.getId());
@@ -633,7 +633,7 @@ public final class FootstepEngine {
 	/**
 	 * 사일런트 플레이어의 꿀 블록 착지 소리 — 바닐라 `LivingEntity.playBlockFallSound` 는 사일런트면 착지 블록 소리를 안 내지만
 	 * `HoneyBlock.fallOn` 은 `isSilent` 를 안 보는 `Player.playSound` 로 바로 낸다(26.4 는 착지 · 1.21.8 은 착지와 미끄럼).
-	 * 소리 자리에 가장 가까운 플레이어가 남이고 사일런트일 때만 막는다. 남의 화면 자리는 몇 틱 늦어 높이 떨어질수록 위로 벌어진다
+	 * 소리 자리에 가장 가까운 플레이어가 남이고 사일런트(또는 Figura 가 걸음을 끔)일 때만 막는다. 남의 화면 자리는 몇 틱 늦어 높이 떨어질수록 위로 벌어진다
 	 * (15칸 낙하에서 4칸 넘게 · 2026-12-12 인게임) — 가로 1.5칸 · 소리보다 1칸 아래 ~ 32칸 위에서 본다.
 	 */
 	private static boolean blocksSilentLanding(ClientLevel level, double x, double y, double z, String id) {
@@ -655,7 +655,7 @@ public final class FootstepEngine {
 				nearest = p;
 			}
 		}
-		return nearest != null && nearest != Minecraft.getInstance().player && nearest.isSilent();
+		return nearest != null && nearest != Minecraft.getInstance().player && (nearest.isSilent() || FiguraMute.steps(nearest));
 	}
 
 	/**
