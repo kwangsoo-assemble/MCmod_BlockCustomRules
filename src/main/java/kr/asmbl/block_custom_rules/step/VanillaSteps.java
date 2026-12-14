@@ -57,7 +57,7 @@ public final class VanillaSteps {
 			fill(o, "inside", in);
 			fill(o, "crystal", cry);
 		} catch (Exception e) {
-			LOG.warn("[block_custom_rules] 바닐라 걸음 목록을 못 읽었다 — 겹침 · 안쪽 · 종소리 없이 낸다", e);
+			LOG.warn("[block_custom_rules] 바닐라 걸음 목록을 못 읽었다. 겹침, 안쪽, 종소리 없이 낸다", e);
 		}
 		l = new Lists(Set.copyOf(comb), Set.copyOf(in), Set.copyOf(cry));
 		lists = l;

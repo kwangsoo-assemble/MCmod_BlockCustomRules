@@ -103,7 +103,7 @@ public final class SoundOwners {
 				}
 			}
 		} catch (RuntimeException | LinkageError ex) {
-			LOG.warn("[block_custom_rules] {} 의 세트 소리를 못 읽었다 — 이름으로만 본다", id, ex);
+			LOG.warn("[block_custom_rules] {} 의 세트 소리를 못 읽었다. 이름으로만 본다", id, ex);
 		}
 		return new Entry(path, Set.copyOf(names), aliases().getOrDefault(id, Set.of()));
 	}
@@ -129,7 +129,7 @@ public final class SoundOwners {
 				}
 			}
 		} catch (Exception ex) {
-			LOG.warn("[block_custom_rules] 별칭표를 못 읽었다 — 이름으로만 본다", ex);
+			LOG.warn("[block_custom_rules] 별칭표를 못 읽었다. 이름으로만 본다", ex);
 		}
 		aliases = out;
 		return out;

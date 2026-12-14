@@ -163,7 +163,7 @@ public final class BcrCommand {
 		StringBuilder chain = new StringBuilder(cat);
 		String p = cats.get(cat) == null ? null : cats.get(cat).parent();
 		for (int i = 0; p != null && i < 16; i++) {
-			chain.append(" → ").append(p);
+			chain.append(" -> ").append(p);
 			p = cats.get(p) == null ? null : cats.get(p).parent();
 		}
 		c.getSource().sendFeedback(Component.translatable("bcr.cmd.names_head", chain.toString()));
@@ -177,7 +177,7 @@ public final class BcrCommand {
 				boolean own = found.equals(SoundNames.compose(cat, a));
 				tail = Component.literal(found).withStyle(own ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
 			}
-			c.getSource().sendFeedback(Component.literal(" " + a + " → ").append(tail));
+			c.getSource().sendFeedback(Component.literal(" " + a + " -> ").append(tail));
 		}
 		return 1;
 	}
@@ -254,7 +254,7 @@ public final class BcrCommand {
 			if (v == null || from == null) {
 				continue;
 			}
-			c.getSource().sendFeedback(Component.literal(" " + f.key + " = " + v + "  ← " + from.describe()));
+			c.getSource().sendFeedback(Component.literal(" " + f.key + " = " + v + "  <- " + from.describe()));
 		}
 		return 1;
 	}

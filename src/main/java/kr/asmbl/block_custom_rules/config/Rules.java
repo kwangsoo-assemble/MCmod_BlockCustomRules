@@ -177,7 +177,7 @@ public final class Rules {
 			}
 			packOrder = Collections.unmodifiableList(shown);
 			packFiles = List.copyOf(files);
-			LOG.info("[block_custom_rules] 리팩 차례(아래 → 위 · 위가 이김): {} · 규칙 파일 {}개", shown, files.size());
+			LOG.info("[block_custom_rules] 리팩 차례(아래 -> 위, 위가 이김): {}, 규칙 파일 {}개", shown, files.size());
 		} catch (RuntimeException e) {
 			LOG.warn("[block_custom_rules] 리팩 규칙을 못 읽어 직전 것을 쓴다", e);
 		}
@@ -240,13 +240,13 @@ public final class Rules {
 			}
 			next = new Snapshot(table, map, cats, sound, interact, problems, packOrder, top, why);
 		} catch (RuntimeException | LinkageError e) {
-			LOG.warn("[block_custom_rules] 규칙 풀기 실패({}) — 직전 표를 쓴다", why, e);
+			LOG.warn("[block_custom_rules] 규칙 풀기 실패({}). 직전 표를 쓴다", why, e);
 			return;
 		}
 		Snapshot old = current;
 		current = next;
 		long ms = (System.nanoTime() - t0) / 1_000_000L;
-		LOG.info("[block_custom_rules] 규칙 풀기({}) {}ms · 규칙 든 상태 {}개 · 파일 {}개 · 오류 {} · 경고 {}", why, ms, next.size(),
+		LOG.info("[block_custom_rules] 규칙 풀기({}) {}ms, 규칙 든 상태 {}개, 파일 {}개, 오류 {}, 경고 {}", why, ms, next.size(),
 				next.table.files().size(), next.problems.count(Problems.Severity.ERROR), next.problems.count(Problems.Severity.WARNING));
 		logProblems(next.problems);
 		Minecraft mc = Minecraft.getInstance();

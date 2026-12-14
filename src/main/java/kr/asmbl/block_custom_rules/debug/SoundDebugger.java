@@ -119,14 +119,14 @@ public final class SoundDebugger {
 		if (mode == Mode.BLOCKED && !blocked || mode == Mode.BLOCKS && !blockSound) {
 			return;
 		}
-		String where = Component.translatable("bcr.debug.origin." + origin.name().toLowerCase()).getString() + (block == null ? "" : " · " + block);
+		String where = Component.translatable("bcr.debug.origin." + origin.name().toLowerCase()).getString() + (block == null ? "" : ", " + block);
 		String path;
 		int color;
 		if (blocked) {
 			path = Component.translatable("bcr.debug.blocked").getString();
 			color = RED;
 		} else if (from != null) {
-			path = "← " + from;
+			path = "<- " + from;
 			color = GREEN;
 		} else {
 			path = why == null ? "" : why;
@@ -162,7 +162,7 @@ public final class SoundDebugger {
 		} catch (RuntimeException | LinkageError e) {
 			if (!warned) {
 				warned = true;
-				LOG.warn("[block_custom_rules] 소리 디버거 그리기 예외 — 그 프레임은 건너뛴다(이 알림은 한 번만)", e);
+				LOG.warn("[block_custom_rules] 소리 디버거 그리기 예외. 그 프레임은 건너뛴다(이 알림은 한 번만)", e);
 			}
 		}
 	}

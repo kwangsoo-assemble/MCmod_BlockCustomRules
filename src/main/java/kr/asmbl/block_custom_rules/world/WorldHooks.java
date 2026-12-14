@@ -34,7 +34,7 @@ public final class WorldHooks {
 	}
 
 	public static void register() {
-		Generation.errorSink((what, t) -> LOG.warn("[block_custom_rules] 세대 비우기 중 예외({}) — 나머지는 비웠다", what, t));
+		Generation.errorSink((what, t) -> LOG.warn("[block_custom_rules] 세대 비우기 중 예외({}). 나머지는 비웠다", what, t));
 
 		// 메인 스레드에서 한 번에 읽는다(1.21.8 `SimpleSynchronousResourceReloadListener` 와 같은 꼴) · 차례는 Fabric 기본(바닐라 뒤)
 		ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(Identifier.fromNamespaceAndPath("block_custom_rules", "rules"),

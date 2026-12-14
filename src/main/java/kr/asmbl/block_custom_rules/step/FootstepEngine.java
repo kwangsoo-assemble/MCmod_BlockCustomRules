@@ -383,7 +383,7 @@ public final class FootstepEngine {
 		// 신발(D31) — 발 칸 아이템의 장착 소리 이름 + 행동 · 리팩에 있을 때만(그때 땅 반 · 지나감 · 입장 · 퇴장 끔 — 기본 섞기)
 		String shoe = footwear(p, ev.action());
 		if (shoe != null) {
-			playNamed(mc, level, p, shoe, cam, mix, "footwear", f.ground, ev.action() + " · footwear");
+			playNamed(mc, level, p, shoe, cam, mix, "footwear", f.ground, ev.action() + ", footwear");
 		}
 		// 섞기 줄의 더하기(D22 · D30) — `<이름>.<행동>` 을 더 튼다(젖음 등) · 리팩에 있을 때만
 		for (String add : mix.add()) {
@@ -481,7 +481,7 @@ public final class FootstepEngine {
 		Map<String, String> parents = running ? StepTracker.PARENTS_RUN : StepTracker.PARENTS_WALK;
 		String name = snap.categories.find(cat, action, parents, FootstepEngine::stepNamed);
 		BlockSoundSet t = McSounds.of(level, state);
-		String note = action + (mode == Mode.MUFFLED ? " · muffled" : "");
+		String note = action + (mode == Mode.MUFFLED ? ", muffled" : "");
 		if (name == null) {
 			// 웅크림 · 지나감 · 입장 · 퇴장 · 정지는 리팩에 이름이 있을 때만(바닐라에 없는 소리)
 			if (mode == Mode.THROUGH || StepTracker.isSneak(action) || action.startsWith("stand")) {
@@ -525,7 +525,7 @@ public final class FootstepEngine {
 		}
 		for (SoundRules.Play pl : rules.expand(name, level.getRandom()::nextDouble)) {
 			emit(mc, level, p, SoundHub.event(pl.name()), pl.volume() * mix.volume(channel), pl.pitch() * mix.pitch(channel), pl.delayMs() + mix.delay(channel),
-					cam, state, action + " · add");
+					cam, state, action + ", add");
 		}
 	}
 
@@ -682,7 +682,7 @@ public final class FootstepEngine {
 	private static void warnOnce(Throwable e) {
 		if (!warned) {
 			warned = true;
-			LOG.warn("[block_custom_rules] 발소리 엔진 예외 — 그 플레이어만 이번 틱 건너뛴다(이 알림은 한 번만)", e);
+			LOG.warn("[block_custom_rules] 발소리 엔진 예외. 그 플레이어만 이번 틱 건너뛴다(이 알림은 한 번만)", e);
 		}
 	}
 }

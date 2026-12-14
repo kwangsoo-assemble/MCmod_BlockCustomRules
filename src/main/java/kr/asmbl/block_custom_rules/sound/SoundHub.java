@@ -229,7 +229,7 @@ public final class SoundHub {
 	private static void warnOnce(Throwable e) {
 		if (!warned) {
 			warned = true;
-			LOG.warn("[block_custom_rules] 소리 갈아끼우기 중 예외 — 원래 소리를 쓴다(이 알림은 한 번만)", e);
+			LOG.warn("[block_custom_rules] 소리 갈아끼우기 중 예외. 원래 소리를 쓴다(이 알림은 한 번만)", e);
 		}
 	}
 }

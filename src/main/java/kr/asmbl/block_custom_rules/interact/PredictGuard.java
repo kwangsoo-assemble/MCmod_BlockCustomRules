@@ -58,7 +58,7 @@ public final class PredictGuard {
 			depth--;
 			owner = null;
 			if (swallowed[0] + swallowed[1] + swallowed[2] + swallowed[3] > 0) {
-				LOG.info("[block_custom_rules] 우클릭 미리 그리기 막음 {} @ {} {} {} — 블록 {} · 소리 {} · 파티클 {} · 이벤트 {} ({} {})", state.block(), pos.getX(),
+				LOG.info("[block_custom_rules] 우클릭 미리 그리기 막음 {} @ {} {} {}: 블록 {}, 소리 {}, 파티클 {}, 이벤트 {} ({} {})", state.block(), pos.getX(),
 						pos.getY(), pos.getZ(), swallowed[0], swallowed[1], swallowed[2], swallowed[3], won.origin().describe(), won.path());
 			}
 		}

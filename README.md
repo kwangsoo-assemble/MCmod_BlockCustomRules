@@ -253,7 +253,7 @@ main (1.21.8) is unchanged, and this README is kept identical on both branches (
 |---|---|
 | Game version | Minecraft 26.4 (Fabric) |
 | Java | 25 |
-| Mod version | `3.2.2+26.4` |
+| Mod version | `3.2.3+26.4` |
 | Requires | Fabric Loader 0.20.1+ · Fabric API `0.169.3+26.4` |
 | Works with | Sodium `0.9.4+mc26.4` · Iris `1.12.4+mc26.4` · Mod Menu `22` |
 | Release | `v3.2.2+26.4` (2026-12-14) — not marked «Latest», so it never mixes with the 1.21.8 build |
@@ -543,7 +543,7 @@ main(1.21.8)은 그대로이고, 이 README 는 두 가지(`main` · `26.4`)에 
 |---|---|
 | 게임 버전 | Minecraft 26.4 (Fabric) |
 | Java | 25 |
-| 모드 버전 | `3.2.2+26.4` |
+| 모드 버전 | `3.2.3+26.4` |
 | 필요한 것 | Fabric Loader 0.20.1+ · Fabric API `0.169.3+26.4` |
 | 함께 쓰면 | Sodium `0.9.4+mc26.4` · Iris `1.12.4+mc26.4` · Mod Menu `22` |
 | 릴리스 | `v3.2.2+26.4`(2026-12-14) — 1.21.8 판과 섞이지 않게 «Latest» 로 표시하지 않는다 |

@@ -24,7 +24,7 @@ public final class BcrClient implements ClientModInitializer {
 		Generation.onReset(FootstepEngine::reset);
 		Generation.onReset(SoundDebugger::reset);
 		Generation.onEntityGone(FootstepEngine::entityGone);
-		FootstepEngine.DELAYED.errorSink((what, t) -> LogUtils.getLogger().warn("[block_custom_rules] 지연 소리 예외({}) — 그 소리만 버렸다", what, t));
+		FootstepEngine.DELAYED.errorSink((what, t) -> LogUtils.getLogger().warn("[block_custom_rules] 지연 소리 예외({}). 그 소리만 버렸다", what, t));
 		// 추적기가 먼저 — 엔진 · 휘기가 그 목록을 쓴다
 		ClientTickEvents.END_CLIENT_TICK.register(EntityTracker::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(FootstepEngine::tick);
