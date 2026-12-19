@@ -7,6 +7,8 @@
 > This mod was written with an AI coding tool (Claude Code) and verified in real use by the maintainer.
 > It continues Block Render Rules 2.0 (the old repository name `MCmod_BlockRenderRules` moves to this repository).
 
+> **Builds** — `main` is the Minecraft 26.4.1 build (see "26.4.1 build (main)" below) · the 1.21.8 build is on the [`1.21.8`](https://github.com/kwangsoo-assemble/MCmod_BlockCustomRules/tree/1.21.8) branch.
+
 ## At a glance
 
 | Item | Value |
@@ -244,10 +246,10 @@ Server sounds from the `master` · `ui` · `music` sources are not changed eithe
 | `world/` · `game/` | clean-up on world change · game-side lookups |
 | `interact/` | no right-click prediction — the flag that drops client world changes during block use |
 
-## 26.4.1 branch (test build)
+## 26.4.1 build (main)
 
-A separate test branch [`26.4.1`](https://github.com/kwangsoo-assemble/MCmod_BlockCustomRules/tree/26.4.1) targets Minecraft **26.4.1**.
-main (1.21.8) is unchanged, and this README is kept identical on both branches (`main` · `26.4.1`).
+Since 2026-12-18, `main` is the Minecraft **26.4.1** build. The 1.21.8 build moved to the [`1.21.8`](https://github.com/kwangsoo-assemble/MCmod_BlockCustomRules/tree/1.21.8) branch.
+This README is kept identical on both branches (`main` and `1.21.8`). Outside this section it describes the 1.21.8 build; this section lists what differs on 26.4.1.
 
 | Item | Value |
 |---|---|
@@ -256,9 +258,9 @@ main (1.21.8) is unchanged, and this README is kept identical on both branches (
 | Mod version | `3.2.3+26.4.1` |
 | Requires | Fabric Loader 0.20.1+ · Fabric API `0.169.5+26.4.1` |
 | Works with | Sodium `0.9.4+mc26.4` · Iris `1.12.4+mc26.4` · Mod Menu `22` |
-| Release | `v3.2.2+26.4` (2026-12-14) — not marked «Latest», so it never mixes with the 1.21.8 build |
+| Release | `v3.2.3+26.4.1` (2026-12-20) — "Latest" on `main` · 1.21.8 releases use tags without a suffix |
 
-- **How it differs from main** — in 26.4.1 the render layer belongs to each **quad's material** (`BakedQuad.materialInfo()`), not to the block.
+- **How it differs from the 1.21.8 build** — in 26.4.1 the render layer belongs to each **quad's material** (`BakedQuad.materialInfo()`), not to the block.
   So when a block has a rule, its quads are handed over as copies with the rule's layer and the sway shear applied — the result matches 1.21.8.
   - Terrain, pistons and falling blocks get a **wrapped model** (`render/RuleModel`), so the copies survive even when Fabric API swaps `tesselateBlock` for its own renderer · with Sodium, the layer read in `BlockRenderer.processQuad` is wrapped
   - 26.4.1 sends a moving block (piston · falling block) to the translucent pass as a whole if any of its quads is translucent, so that check (`SubmitNodeCollection.submitMovingBlock`) follows the rule's layer too
@@ -270,7 +272,7 @@ main (1.21.8) is unchanged, and this README is kept identical on both branches (
 - In 26.4.1 sweet berry bushes are harvested on the server only, so the client predicts nothing there — `interact` `predict: false` matters for blocks the client changes first (trapdoors · doors · levers …)
 - With Figura (quadaFork 26.4.1 · `0.1.6.32` or later), a player whose avatar calls `host:setStepSounds(false)` is treated like a silent player — this mod plays no footsteps for them (read by reflection · nothing is needed without Figura · `3.2.2`)
 - ⚠ The Sodium side relies on Sodium 0.9.4 internals (`BlockRenderer.renderModel` · `processQuad` · `AbstractBlockRenderContext.shouldDrawSide`) — recheck when Sodium is updated
-- Build: JDK 25 · Loom 1.19.7 without mappings (26.x is not obfuscated) · Gradle 9.8 · a Sodium jar in `.libs/` (`sodium-fabric-0.9.4+mc26.4.jar` · compile only) → `build/libs/block_custom_rules-3.2.2+26.4.jar`
+- Build: JDK 25 · Loom 1.19.7 without mappings (26.x is not obfuscated) · Gradle 9.8 · a Sodium jar in `.libs/` (`sodium-fabric-0.9.4+mc26.4.jar` · compile only) → `build/libs/block_custom_rules-3.2.3+26.4.1.jar`
 
 ## Build
 
@@ -296,6 +298,8 @@ No code was copied from either mod; it was written from scratch.
 
 > 이 모드는 AI 코딩 도구(Claude Code)로 작성했고 유지보수자가 실제 사용으로 확인했다.
 > Block Render Rules 2.0 을 이어받은 모드다(옛 저장소 이름 `MCmod_BlockRenderRules` 는 이 저장소로 넘어온다).
+
+> **판** — `main` 은 Minecraft 26.4.1 판이다(아래 «26.4.1 판 (main)») · 1.21.8 판은 가지 [`1.21.8`](https://github.com/kwangsoo-assemble/MCmod_BlockCustomRules/tree/1.21.8).
 
 ## 한눈에
 
@@ -534,10 +538,10 @@ minecraft:block.stone.step  →  <종류 이름공간>:block.<종류>.step
 | `world/` · `game/` | 월드 바뀜 정리 · 게임 쪽 조회 |
 | `interact/` | 우클릭 미리 그리기 막기 — 블록 사용 동안 클라 월드 변화를 버리는 깃발 |
 
-## 26.4.1 가지 (시험판)
+## 26.4.1 판 (main)
 
-Minecraft **26.4.1** 용 시험 가지 [`26.4.1`](https://github.com/kwangsoo-assemble/MCmod_BlockCustomRules/tree/26.4.1) 가 따로 있다.
-main(1.21.8)은 그대로이고, 이 README 는 두 가지(`main` · `26.4.1`)에 같은 글로 둔다.
+2026-12-18 부터 `main` 이 Minecraft **26.4.1** 판이다. 1.21.8 판은 가지 [`1.21.8`](https://github.com/kwangsoo-assemble/MCmod_BlockCustomRules/tree/1.21.8) 로 옮겼다.
+이 README 는 두 가지(`main` · `1.21.8`)에 같은 글로 둔다. 이 절 밖의 설명은 1.21.8 판 기준이고, 여기에는 26.4.1 판에서 다른 것을 적는다.
 
 | 항목 | 값 |
 |---|---|
@@ -546,9 +550,9 @@ main(1.21.8)은 그대로이고, 이 README 는 두 가지(`main` · `26.4.1`)�
 | 모드 버전 | `3.2.3+26.4.1` |
 | 필요한 것 | Fabric Loader 0.20.1+ · Fabric API `0.169.5+26.4.1` |
 | 함께 쓰면 | Sodium `0.9.4+mc26.4` · Iris `1.12.4+mc26.4` · Mod Menu `22` |
-| 릴리스 | `v3.2.2+26.4`(2026-12-14) — 1.21.8 판과 섞이지 않게 «Latest» 로 표시하지 않는다 |
+| 릴리스 | `v3.2.3+26.4.1`(2026-12-20) — `main` 의 «Latest» · 1.21.8 판 릴리스는 꼬리 없는 태그다 |
 
-- **main 과 다른 것** — 26.4.1 은 그리기 층이 블록이 아니라 **사각면 재질**에 붙는다(`BakedQuad.materialInfo()`).
+- **1.21.8 판과 다른 것** — 26.4.1 은 그리기 층이 블록이 아니라 **사각면 재질**에 붙는다(`BakedQuad.materialInfo()`).
   그래서 규칙이 있는 블록은 그릴 때 사각면을 «규칙 층 · 기울임을 입힌 사본» 으로 바꿔 넘긴다 — 결과는 1.21.8 과 같다.
   - 지형 · 피스톤 · 떨어지는 블록은 **모델을 감싸** 넘긴다(`render/RuleModel`) — Fabric API 가 `tesselateBlock` 을 자기 그리기로 갈아끼워도 사본이 그대로 간다 · Sodium 은 `BlockRenderer.processQuad` 의 층 읽기를 감싼다
   - 피스톤 · 떨어지는 블록은 26.4.1 이 반투명 사각면이 하나라도 있는 블록을 통째로 반투명 단계로 보내므로, 그 판정(`SubmitNodeCollection.submitMovingBlock`)도 규칙 층을 따른다
@@ -560,7 +564,7 @@ main(1.21.8)은 그대로이고, 이 README 는 두 가지(`main` · `26.4.1`)�
 - 26.4.1 의 달콤한 열매 덤불은 서버에서만 수확해 클라가 미리 바꾸는 것이 없다 — `interact` `predict: false` 는 클라가 먼저 바꾸는 블록(다락문 · 문 · 레버 등)에서 뜻이 있다
 - Figura(quadaFork 26.4.1 · `0.1.6.32` 부터)가 있으면 아바타가 `host:setStepSounds(false)` 를 부른 플레이어는 무음 플레이어처럼 다룬다 — 이 모드가 발소리를 내지 않는다(반사로 읽는다 · Figura 가 없으면 아무것도 필요 없다 · `3.2.2`)
 - ⚠ Sodium 쪽은 Sodium 0.9.4 내부 이름(`BlockRenderer.renderModel` · `processQuad` · `AbstractBlockRenderContext.shouldDrawSide`)에 기댄다 — Sodium 판을 올리면 다시 본다
-- 빌드: JDK 25 · 매핑 없는 Loom 1.19.7(26.x 는 난독화가 없다) · Gradle 9.8 · `.libs/` 에 Sodium jar(`sodium-fabric-0.9.4+mc26.4.jar` · 컴파일 전용) → `build/libs/block_custom_rules-3.2.2+26.4.jar`
+- 빌드: JDK 25 · 매핑 없는 Loom 1.19.7(26.x 는 난독화가 없다) · Gradle 9.8 · `.libs/` 에 Sodium jar(`sodium-fabric-0.9.4+mc26.4.jar` · 컴파일 전용) → `build/libs/block_custom_rules-3.2.3+26.4.1.jar`
 
 ## 빌드
 
